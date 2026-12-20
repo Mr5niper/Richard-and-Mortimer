@@ -64,7 +64,7 @@ EXTENDED_MOTIFS = [
     {"room": "The chaotic main street of the Citadel of Ricks, bustling with various Ricks and Mortys.", "motif": "citadel_street", "clue": "where countless Ricks and Mortys roam", "interaction": "observe_ricks", "hidden_lore": "The Citadel of Ricks runs on a million Mortys and a million egos. Statistically, your Rick is exactly average, a fact that would send him into a three-hour rant if he ever heard it."},
     {"room": "An abandoned Blips and Chitz arcade, some games still flicker dimly.", "motif": "blips_and_chitz", "clue": "where pixels tell tales of forgotten fun", "interaction": "play_game", "rick_barbs": ["Rick crackles in over comms: \"Are you playing ARCADE games right now, Morty? I send you on ONE errand and you find a Blips and Chitz to dick around in. This is why your report cards are a cry for help.\"", "Rick's voice cuts through static: \"Oh, you found a quarter-muncher, huh Morty? Great. Real productive. While you're racking up a high score, the thing I actually need is sitting somewhere getting LESS findable. Go.\"", "Rick groans: \"Morty, I can hear the bleep-bloops from here. You're in an arcade. You. In an arcade. Buddy, the mission is not in the claw machine. Walk away from the lights, Morty.\""], "hidden_lore": "The 'Roy: A Life Well Lived' cabinet simulates an entire human lifetime in real time. Rick once played as Roy until he was 55, got bored, and quit being a carpet salesman out of pure spite.",
      "repeatable_action": {"cost_type": "credits", "cost_amount": 5, "flavor": "You insert 5 Credits into a dusty arcade machine..."}},
-    {"room": "A garage workshop, smelling of alien chemicals, coolant, and despair. Tools are scattered everywhere.", "motif": "rick's_garage", "clue": "where genius and liquor combine", "interaction": "tinker_workbench", "quest_barbs": ["Rick crackles in: \"Morty, you're tinkering with a random bench like a kid mashing buttons on an unplugged controller. The Shard isn't ready for you yet. Go where the story's pointing before you electrocute yourself.\"", "Rick sighs: \"Oh, you found A workbench. Congratulations. It's not THE workbench, Morty, you haven't even done the legwork yet. Quit fiddling and follow the actual plan.\"", "Rick: \"Morty, buddy, poking screwdrivers into strange machinery you don't understand is how you END UP a cautionary tale. Not yet. Do the steps in order, you maniac.\""], "hidden_lore": "Rick's workbench wears scorch marks from forty-seven failed power cores. The OMNI-CORE is attempt forty-eight. He labels none of them. Labels are for people who plan to fail.",
+    {"room": "Some long-dead Rick's garage workshop, abandoned mid-project and smelling of alien chemicals, coolant, and despair. Tools are scattered everywhere.", "motif": "rick's_garage", "clue": "where genius and liquor combine", "interaction": "tinker_workbench", "quest_barbs": ["Rick crackles in: \"Morty, you're tinkering with a random bench like a kid mashing buttons on an unplugged controller. The Shard isn't ready for you yet. Go where the story's pointing before you electrocute yourself.\"", "Rick sighs: \"Oh, you found A workbench. Congratulations. It's not THE workbench, Morty, you haven't even done the legwork yet. Quit fiddling and follow the actual plan.\"", "Rick: \"Morty, buddy, poking screwdrivers into strange machinery you don't understand is how you END UP a cautionary tale. Not yet. Do the steps in order, you maniac.\""], "hidden_lore": "Rick's workbench wears scorch marks from forty-seven failed power cores. The OMNI-CORE is attempt forty-eight. He labels none of them. Labels are for people who plan to fail.",
      "repeatable_action": {"cost_type": "material", "cost_amount": 1, "flavor": "You grab a random piece of junk and start tinkering on the workbench..."}},
     {"room": "A plush, overly decorated living room with giant, sentient furniture demanding attention.", "motif": "sentient_furniture_house", "clue": "where furniture talks back", "interaction": "negotiate_couch", "rick_barbs": ["Rick's voice cuts in: \"You're NEGOTIATING with a COUCH, Morty. A couch. You lose that one, by the way. You're losing an argument to upholstery and I'm watching it happen in real time. Move.\"", "Rick sighs over comms: \"Morty, please tell me you are not taking debate notes from a loveseat. That's a chair with opinions, buddy, it is not your therapist, and it is definitely not the mission. Get up.\"", "Rick snaps in: \"Oh, the furniture has THOUGHTS about your posture? Fascinating, Morty. Riveting. Now picture me not caring at a speed that would kill a normal man, and go do the thing I sent you for.\""], "hidden_lore": "This furniture gained sentience after a sofa-shaped neutrino leaked through the wall. It now holds strong opinions about your posture and zero intention of keeping them to itself."},
     {"room": "A serene, yet unsettling dimension filled with glowing, talking trees.", "motif": "talking_tree_forest", "clue": "where nature has opinions", "interaction": "listen_trees", "rick_barbs": ["Rick groans over the line: \"Oh good, you found the gossip trees. You're standing in a forest of slander LISTENING to drama, Morty, while I age. Eighty percent of that is about your dad. None of it is the thing I sent you for.\"", "Rick cuts in flat: \"Morty. Morty. Those are trees. You're getting your news from TREES. Do you hear how that sounds? The shrubs do not have what I need, buddy, and they are not your friends.\"", "Rick's voice drips with contempt: \"Let me guess, the foliage is telling you something juicy and you HAVE to hear how it ends. It's about Jerry, Morty, it's always about Jerry, and it is still not the mission. Walk.\""], "hidden_lore": "These trees photosynthesize gossip instead of sunlight. A juicy enough rumor sprouts a whole sapling overnight. Roughly eighty percent of this forest is slander about Jerry."},
@@ -95,8 +95,11 @@ GAME_OBJECTIVE = (
     "across the multiverse. Here is the catch. Rick cannot step away from the workbench "
     "until the core is finished, and half the dimensions holding those parts would put "
     "a bullet in a Rick the second he showed his face. Nobody looks twice at a Morty. "
-    "So Rick presses his spare portal gun into your hands, points at the door, and "
-    "tells you to go fetch. Bring back all five parts. Do not lose the portal gun, and "
+    "So Rick tosses you his spare portal gun, with the coordinate dial welded shut. "
+    "Portal fluid is brewed from crystals he buys illegally, and he is not wasting it on "
+    "your joyrides or letting you wander into a Cronenberg world, so the spare only hops "
+    "you one dimension over at a time. Want a gun that jumps anywhere you've already "
+    "been? Build your own. Bring back all five parts. Do not lose the portal gun, and "
     "try real hard not to die out there."
 )
 EXTENDED_QUESTS = [
@@ -112,14 +115,14 @@ EXTENDED_QUESTS = [
                    "sub-atomic dweeb Zeep. Take him this peace accord so he doesn't vaporize "
                    "you. He's somewhere out there - go.\""),
         char_need=("Zeep squints at the accord. \"Rick wants MY help? Fine. There's a Void "
-                   "Shard wedged in a workbench in a junk-stinking garage dimension. TINKER "
+                   "Shard wedged in the workbench of some dead Rick's junk-stinking garage. TINKER "
                    "with the workbench and it'll pop loose. Don't break it, errand boy.\""),
         item="Tessellated Void Shard",
         retrieve_story="You tinker at the cluttered workbench. A pocket of folded space-time clicks free: a Tessellated Void Shard!",
         rick_install=("Rick snatches the shard. \"Heh. Zeep does decent work, don't tell him I "
                       "said that.\" He welds it into a casing. OMNI-CORE: Core Casing installed."),
         core_part="Core Casing",
-        riddle_extra="Zeep said a Void Shard is stuck in a workbench in a garage dimension. TINKER it loose.",
+        riddle_extra="Zeep said a Void Shard is stuck in the workbench of some dead Rick's garage. TINKER it loose.",
         completion="Core Casing installed.",
     ),
     dict(
@@ -590,7 +593,7 @@ RICK_CHAT = {
         "story": [
             "Rick leans back, OMNI-CORE humming. \"It's done, {pc}. Infinite, guilt-free power. We actually pulled it off.\"",
             "\"Five impossible parts, one tiny idiot grandson, zero deaths that mattered. I'd call that a win.\"",
-            "\"Go enjoy the apocalypse you helped cause. *burp* I earned a nap.\"",
+            "\"Go enjoy the multiverse, Morty. You earned, like, one afternoon of it. *burp* I earned a nap.\"",
         ],
         "cycle": [
             "Rick waves you off. \"It's done, Morty. Go do whatever it is you do. *burp*\"",
@@ -1019,8 +1022,8 @@ CRAFTING_RECIPES = {
     # hunt the whole map AND do side quests to build anything. I don't do participation trophies.
     "Portal Gun (Replica)": {
         "materials": ["Confidence Capacitor", "Rickium Alloy", "Tiny Capacitor"],
-        "effect": "Allows teleportation to any visited room (costs 5 Charge). Command: portal_jump <X> <Y>",
-        "description": "A functional, albeit slightly unstable, replica of Rick's iconic device.",
+        "effect": "Your own portal gun with a WORKING coordinate dial: jump straight to any room you've already visited (10 Charge a jump). Command: portal_jump <X> <Y>",
+        "description": "Morty's homemade copy of Rick's gun. No welded dial, no leash. Rick would be furious if he weren't a little proud.",
         "key_piece": "Confidence Capacitor",
     },
     "Butter Robot": {
@@ -2111,6 +2114,8 @@ class EnhancedGameApp:
             # Mid-fight I only show fight options. Movement's locked, you can't just stroll off.
             acts.update(["attack", "flee", "plasma_blast", "mind_wipe", "echo_scream"])
             if p.race == "Neutrino Bomb": acts.add("show_me_what_you_got")
+            # Built your own portal gun? Then portaling out is a real fight option, so Tab offers it.
+            if "Portal Gun (Replica)" in p.inventory: acts.add("portal_jump")
         else:
             # Out of combat you're free to roam and poke at things.
             if p.y > 1: acts.add("north")
@@ -3307,25 +3312,36 @@ class EnhancedGameApp:
         self._check_if_dead() # If you died this turn, lock input instantly. Same deal as before.
     def _handle_portal_jump(self, parts):
         p = self.player;
-        if "Portal Gun (Replica)" not in p.inventory: self.append_colored("❌ You need a 'Portal Gun (Replica)' to jump dimensions!\n", "error"); return
+        # My spare gun's dial is welded shut, Morty. It hops you one dimension over and that's it. Jumping
+        # straight to coordinates takes a gun with a WORKING dial, and the only one of those you get is the one you build.
+        if "Portal Gun (Replica)" not in p.inventory: self.append_colored("❌ Rick's spare only hops you one dimension over. To jump straight to coordinates you need your own Portal Gun (Replica). Build one.\n", "error"); return
         cost_charge = ATTACK_COST["portal_jump"]["charge"]
-        if p.portal_gun_no_charge_cost: cost_charge = 0; self.append_colored("🌟 Portal jump is FREE!\n", "success")
-        if p.charge < cost_charge: self.append_colored(f"❌ Not enough charge to open a portal. Needs {cost_charge}.\n", "error"); return
+        if p.portal_gun_no_charge_cost: cost_charge = 0
+        if p.charge < cost_charge: self.append_colored(f"❌ Not enough Charge to push portal fluid through the barrel. Needs {cost_charge}.\n", "error"); return
         if len(parts) < 3: self.append_colored("Usage: portal_jump <X> <Y> (e.g. portal_jump B 4)\n", "error"); self.append_colored("Known locations: " + ", ".join(sorted([to_letter_number(x,y) for x,y in p.teleport_locations])) + "\n", "lore"); return
         try: target_x = parse_coord(parts[1]); target_y = parse_coord(parts[2])
         except (ValueError, IndexError): self.append_colored("❌ Invalid coordinates. Use format: portal_jump <X> <Y>\n", "error"); return
         if (target_x, target_y) not in p.teleport_locations: self.append_colored(f"❌ You haven't visited {to_letter_number(target_x, target_y)} yet. You can only jump to known locations.\n", "error"); return
-        
-        target_room = self.world[(target_x, target_y)]
-        if target_room.get("monster"):
-            self.append_colored(
-                f"⚠️ Warning: Sensors detect a hostile presence in {to_letter_number(target_x, target_y)}. Proceed with caution.\n", 
-                "combat"
-            )
-            
-        p.charge -= cost_charge; p.last_room = (p.x, p.y); p.x, p.y = target_x, target_y
-        p.moves_taken += 1; self.append_colored(f"🌐 You activate the Portal Gun and jump to {to_letter_number(target_x, target_y)}!\n", "success")
+        if (target_x, target_y) == (p.x, p.y): self.append_colored("❌ You're already standing there, Morty. A portal to where you are is just a very expensive mirror.\n", "error"); return
+
+        # Portal out mid-fight? Sure. That's what the thing's FOR. No flee roll, the portal doesn't miss.
+        # Placed monsters stay put and wait for you, same as when you flee. A hidden ambusher skulks
+        # off somewhere else, same as when you flee. One set of rules, Morty.
+        here = (p.x, p.y); fled = self.world[here].get("monster")
+        p.charge -= cost_charge; p.last_room = here; p.x, p.y = target_x, target_y
+        p.moves_taken += 1
+        if fled is not None:
+            p.meeseeks_attack_doubled = False
+            if getattr(fled, "hidden", False):
+                self.world[here]["monster"] = None
+                spots = self._hidden_candidate_rooms(exclude={here})
+                self.world[random.choice(spots) if spots else here]["monster"] = fled
+        # Messages go AFTER print_room, because print_room wipes the screen and would eat them.
         self.print_room(); self.update_enhanced_map(); self.update_minimap(); self.update_info_display()
+        if fled is not None:
+            self.append_colored(f"🌀 You blast a portal open mid-fight and dive through. The {fled.name} is left swinging at the air.\n", "success")
+        if cost_charge == 0: self.append_colored("🌟 Portal jump is FREE!\n", "success")
+        self.append_colored(f"🌐 You fire the Portal Gun and jump to {to_letter_number(target_x, target_y)}!\n", "success")
     
     # ===== Feature 2.2: hooking events into movement. Stuff that fires when you walk. =====
     def move(self, delta):
@@ -4107,6 +4123,11 @@ class EnhancedGameApp:
             p.mega_seed_injector_built = True
             self.append_colored("🧠 Mega Seed Injector boosts max charge by 10 but causes nausea (lose 5 HP)!\n", "achievement")
             self.append_colored("🌱 Injector online. Mega Seeds are usable items now, not crafting parts. Inject one to actually use it.\n", "lore")
+        elif recipe_name == "Portal Gun (Replica)":
+            # Morty built his own gun with a dial I didn't weld shut. I'm on the comms about it. Obviously.
+            self.append_colored("📡 Rick crackles over the comms: \"Wait, you BUILT one? With a working dial? Who taught you... ugh, I did. "
+                                "Fine. Spin that dial and you can jump straight to anywhere you've already been. Every jump drinks 10 Charge "
+                                "of portal fluid, so don't go joyriding, and DON'T let the Citadel see it. *burp*\"\n", "quest")
         elif recipe_name == "Interdimensional Goggles":
             for pos, rm in self.world.items():
                 if rm.get("npc") or rm.get("monster") or rm.get("items") or rm.get("motif") is not None: rm["visited"] = True
@@ -4157,7 +4178,7 @@ class EnhancedGameApp:
                     self.append_colored("❌ No monster here.\n", "error")
                     self.root.bell()
                 return
-            elif item_name == "Portal Gun (Replica)": self.append_colored("🌐 To use, type 'portal_jump <X> <Y>'.\n", "lore");
+            elif item_name == "Portal Gun (Replica)": self.append_colored("🌐 Spin the dial: type 'portal_jump <X> <Y>' to jump to any room you've already been.\n", "lore");
             self._recalc_passives(); self.update_info_display(); return
         self.append_colored("❌ Nothing happens. Try the right place, time, and quest...\n", "error"); self.root.bell()
     def handle_special_interaction(self, command, room):
@@ -4372,7 +4393,7 @@ class EnhancedGameApp:
         self.append_colored("\nTYPING TIP, TAB AUTOCOMPLETE:\n", "success")
         self.append_colored("  Press Tab to cycle through only the actions you can take right now.\n")
         self.append_colored("  Type a letter first to narrow it (e.g. 'g'+Tab). After a command\n  that needs a target (get / use / give / craft / buy / sell), Tab\n  cycles the valid choices (e.g. 'get'+space+Tab lists what's here).\n")
-        self.append_colored("\nMOVE:\n", "achievement"); self.append_colored("  north / south / east / west  (or n / s / e / w)\n"); self.append_colored("  portal_jump <X> <Y>: jump to any visited coord (needs a Portal Gun (Replica))\n")
+        self.append_colored("\nMOVE:\n", "achievement"); self.append_colored("  north / south / east / west  (or n / s / e / w): hop one dimension over\n  on Rick's spare portal gun (its coordinate dial is welded shut)\n"); self.append_colored("  portal_jump <X> <Y>: jump to any visited coord, even out of a fight\n  (needs the Portal Gun (Replica) you build yourself, 10 Charge a jump)\n")
         self.append_colored("\nTALK & INTERACT:\n", "achievement"); self.append_colored("  talk: speak to whoever is here\n"); self.append_colored("  give <item>: hand an item to the NPC here\n"); self.append_colored("  get <item>: pick something up\n"); self.append_colored("  use <item>: use a gadget/consumable (e.g. Healing Serum, Energy Cell)\n"); self.append_colored("  look / examine / l: re-describe the room or a target\n"); self.append_colored("  hint / quest: your current objective and where to go next\n"); self.append_colored("  search: dig up useful intel/clues hidden in a special room\n")
         self.append_colored("\nSPECIAL-ROOM ACTIONS (used to retrieve quest items):\n", "achievement"); self.append_colored("  eat, observe, play, tinker, negotiate, listen, scavenge, haggle,\n  investigate, call, harvest, order, bribe, connect\n"); self.append_colored("  (Tab will suggest the right one when you're standing in such a room.)\n")
         self.append_colored("\nSHOP (only at Glexo's Pawn Shop, marked $ on the map):\n", "success"); self.append_colored("  list: see what's for sale\n  buy <item> / sell <item>\n")

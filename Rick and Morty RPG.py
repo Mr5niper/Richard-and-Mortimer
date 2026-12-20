@@ -1415,7 +1415,6 @@ def generate_enhanced_game(width, height, difficulty=DifficultyLevel.NORMAL,
     # I live in the garage, which is also where you start, so you can hit me up right away
     # and keep crawling back to me between chapters. Don't get clingy.
     world[(1, 1)]["npc"] = NPC("Rick C-137", -2, None, False, is_rick=True)
-    world[(1, 1)]["desc"] += " Rick C-137 is here, hunched over a half-built contraption, muttering and drinking."
     npc_rooms.append((1, 1)); placed_main_npcs["Rick C-137"] = (1, 1)
 
     # All the special rooms (chapter characters, story rooms, side NPCs, side rooms, AND the pawn

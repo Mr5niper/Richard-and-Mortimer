@@ -595,7 +595,7 @@ RICK_CHAT = {
         "cycle": [
             "Rick waves you off. \"It's done, Morty. Go do whatever it is you do. *burp*\"",
             "\"OMNI-CORE's humming. We're retired from questing. Shoo.\"",
-            "\"Infinite power, {pc}. The ship flies again the second I bolt this in. Try not to break it first.\"",
+            "\"Infinite power, {pc}. The ship's purring like it never died. Try not to break it.\"",
         ],
     },
 }
@@ -1060,6 +1060,10 @@ CRAFT_MATERIALS_SINGLE = [
 SIDE_REWARD_PIECES = [s["reward_item"] for s in EXTENDED_SUBQUESTS]
 # The stage-one key items, each one dropped exactly once into the world.
 SIDE_KEY_ITEMS = [s["key_item"] for s in EXTENDED_SUBQUESTS]
+# Parts you can always get more of: Glexo sells 'em, my workbench spits 'em out, or the market's mystery
+# box coughs 'em up. Everything else in your crafting pile is one-of-a-kind, so the workbench is NOT
+# allowed to melt it down for scrap. You lose a one-off part, Morty, that gadget's gone forever. *burp*
+RESTOCKABLE_PARTS = {"Rickium Alloy", "Scavenged Parts", "Mega Seed", "Cognitive Fabric", "Neural Processor", "Plumbus"}
 
 def _motif_verb(motif_idx):
     return EXTENDED_MOTIFS[motif_idx].get("interaction", "examine").split("_")[0]
@@ -1522,6 +1526,28 @@ def generate_enhanced_game(width, height, difficulty=DifficultyLevel.NORMAL,
                 world[bpos]["desc"] += f" A {boss.name} lurks here. {boss.description}"
                 placed_monsters.append(bpos)
                 used_rooms.add(bpos)
+        # Safety net, Morty. If the Cromulon's guard post had no free room next to it, the big head
+        # just never showed up, and *burp* 'Show Me What You Got' plus your precious 100 percent went
+        # with it. So if no Cromulon made it onto the board, I park one myself: next to a quest room
+        # if there's space, otherwise any free room out past the safe zone that isn't hugging a monster.
+        if not any("Cromulon" in world[mp]["monster"].name for mp in placed_monsters):
+            crom = next((mob for mob in boss_monsters if "Cromulon" in mob.name), None)
+            def _free(r):
+                return (r in world and world[r]["npc"] is None and world[r]["monster"] is None
+                        and world[r]["motif"] is None and r != glexo_pos
+                        and m_dist(r, (1, 1)) > SAFE_RADIUS)
+            near_quest = [(qx + dx, qy + dy) for (qx, qy) in quest_rooms
+                          for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)) if _free((qx + dx, qy + dy))]
+            spaced = [r for r in rooms if _free(r) and all(m_dist(r, mp) >= 2 for mp in placed_monsters)]
+            anywhere = [r for r in rooms if _free(r)]
+            spot_pool = near_quest or spaced or anywhere
+            if crom and spot_pool:
+                bpos = random.choice(spot_pool)
+                boss = scale_monster(crom)
+                world[bpos]["monster"] = boss
+                world[bpos]["desc"] += f" A {boss.name} lurks here. {boss.description}"
+                placed_monsters.append(bpos)
+                used_rooms.add(bpos)
     # ===== Scattering the loot around. =====
     # Single-instance stuff: every side-quest KEY item and every crafting MATERIAL exists exactly
     # once, either on the floor or carried by one enemy. Side-quest REWARD pieces are NOT placed
@@ -1902,7 +1928,8 @@ class EnhancedGameApp:
         from tkinter import messagebox; import sys
         # Game in progress? Offer to save before quitting. Yes = save (same action as the Save button)
         # then quit, No = quit without saving, Cancel = keep playing.
-        if self.player:
+        # A dead Morty has nothing worth saving, so he just gets the plain 'you sure?' instead.
+        if self.player and self.player.hp > 0:
             choice = messagebox.askyesnocancel("Quit Game", "Save before you quit?\n\nYes = save and quit\nNo = quit without saving\nCancel = keep playing")
             if choice is None: return
             if choice: self.save_game()
@@ -2301,9 +2328,12 @@ class EnhancedGameApp:
     def _consume_resources(self, charge=0, hp=0, xp=0) -> bool:
         p = self.player
         if p is None: return False
-        if p.hp < hp or p.charge < charge or p.xp < xp:
+        # An HP cost needs MORE HP than it takes. Paying your last 2 HP to scream is just suicide with
+        # extra steps, Morty, and you'd drop dead even if the scream won the fight.
+        hp_short = hp > 0 and p.hp <= hp
+        if hp_short or p.charge < charge or p.xp < xp:
             missing = []
-            if p.hp < hp: missing.append(f"{hp} HP (have {p.hp})")
+            if hp_short: missing.append(f"more than {hp} HP (have {p.hp})")
             if p.charge < charge: missing.append(f"{charge} Charge (have {p.charge})")
             if p.xp < xp: missing.append(f"{xp} XP (have {p.xp})")
             self.append_colored("❌ Not enough for that: needs " + ", ".join(missing) + ".\n", "error"); self.root.bell(); return False
@@ -2831,10 +2861,13 @@ class EnhancedGameApp:
         # don't, the old in-memory game lingers, and backing out of a new game's setup would leave it
         # running, even able to re-save over the slot you just overwrote. So: prompt, reset, then pick.
         if self.player:
-            choice = messagebox.askyesnocancel("Leave This Universe",
-                "You've got a game running.\n\nYes = save it first\nNo = leave without saving\nCancel = keep playing")
-            if choice is None: return
-            if choice: self.save_game()
+            # Dead? Then there's nothing to save and nothing to keep playing, so skip the question and
+            # go straight to the teardown. Offering to save a corpse is how good saves die, Morty.
+            if self.player.hp > 0:
+                choice = messagebox.askyesnocancel("Leave This Universe",
+                    "You've got a game running.\n\nYes = save it first\nNo = leave without saving\nCancel = keep playing")
+                if choice is None: return
+                if choice: self.save_game()
             # Tear the running game down to a clean slate, exactly like the game just opened.
             self.player = None
             self.current_save_name = None
@@ -3127,13 +3160,14 @@ class EnhancedGameApp:
                     f"🧠 {monster.name} is stunned and cannot attack this turn!"
                 )
         else:
-            # Butter Robot's little disorient gimmick.
+            # The Brainalyzer's little disorient gimmick. It's the HEADSET doing this, Morty, not the
+            # Butter Robot. Credit where it's due, even to a hat.
             butter_robot_disorient = (
                 p and p.race == "Brainalyzer" and random.random() < 0.10
             )
             if butter_robot_disorient:
                 combat_log.append(
-                    f"🤖 The Butter Robot's existential dread disorients {monster.name}, making it miss!"
+                    f"🧠 Your Brainalyzer scrambles {monster.name}'s focus, making it miss!"
                 )
             else:
                 total_armor = p.armor
@@ -3273,10 +3307,10 @@ class EnhancedGameApp:
         self._check_if_dead() # If you died this turn, lock input instantly. Same deal as before.
     def _handle_portal_jump(self, parts):
         p = self.player;
-        if "Portal Gun (Replica)" not in p.inventory: self.append_colored("❌ You need a 'Portal Gun (Replica)' to jump dimensions!", "error"); return
+        if "Portal Gun (Replica)" not in p.inventory: self.append_colored("❌ You need a 'Portal Gun (Replica)' to jump dimensions!\n", "error"); return
         cost_charge = ATTACK_COST["portal_jump"]["charge"]
-        if p.portal_gun_no_charge_cost: cost_charge = 0; self.append_colored("🌟 Portal jump is FREE!", "success")
-        if p.charge < cost_charge: self.append_colored(f"❌ Not enough charge to open a portal. Needs {cost_charge}.", "error"); return
+        if p.portal_gun_no_charge_cost: cost_charge = 0; self.append_colored("🌟 Portal jump is FREE!\n", "success")
+        if p.charge < cost_charge: self.append_colored(f"❌ Not enough charge to open a portal. Needs {cost_charge}.\n", "error"); return
         if len(parts) < 3: self.append_colored("Usage: portal_jump <X> <Y> (e.g. portal_jump B 4)\n", "error"); self.append_colored("Known locations: " + ", ".join(sorted([to_letter_number(x,y) for x,y in p.teleport_locations])) + "\n", "lore"); return
         try: target_x = parse_coord(parts[1]); target_y = parse_coord(parts[2])
         except (ValueError, IndexError): self.append_colored("❌ Invalid coordinates. Use format: portal_jump <X> <Y>\n", "error"); return
@@ -3631,7 +3665,9 @@ class EnhancedGameApp:
         elif command == "journal": self.toggle_journal(); return
         elif command == "achievements": self.toggle_achievements(); return
         elif command == "save": self.save_game(); return
-        elif command == "load": self.load_game(); return
+        # Typed 'load' goes through the SAME door as the New/Load button: offer the save, tear the running
+        # game down, THEN open the picker. Otherwise it's a back door that leaves a ghost game running. *burp*
+        elif command == "load": self._new_or_load(); return
         elif command == "sense":
             if p.race == "Recon Visor":
                 mana_cost = 2
@@ -3641,13 +3677,13 @@ class EnhancedGameApp:
                 self.root.bell()
                 return
             
-            if len(parts) < 3: self.append_colored("Usage: sense <col> <row> (e.g. sense C 4)", "error"); self.root.bell(); return
+            if len(parts) < 3: self.append_colored("Usage: sense <col> <row> (e.g. sense C 4)\n", "error"); self.root.bell(); return
             try: tx, ty = parse_coord(parts[1]), parse_coord(parts[2])
-            except (ValueError, IndexError): self.append_colored("Invalid coordinates.", "error"); self.root.bell(); return
+            except (ValueError, IndexError): self.append_colored("Invalid coordinates.\n", "error"); self.root.bell(); return
             
-            if abs(tx - x) > range_limit or abs(ty - y) > range_limit: self.append_colored("Scan target is outside operational range.", "error"); self.root.bell(); return
-            if (tx, ty) not in self.world: self.append_colored("There's no room at those coordinates.", "error"); self.root.bell(); return
-            if p.charge < mana_cost: self.append_colored(f"❌ Not enough charge to use scan. Needs {mana_cost} Charge.", "error"); self.root.bell(); return
+            if abs(tx - x) > range_limit or abs(ty - y) > range_limit: self.append_colored("Scan target is outside operational range.\n", "error"); self.root.bell(); return
+            if (tx, ty) not in self.world: self.append_colored("There's no room at those coordinates.\n", "error"); self.root.bell(); return
+            if p.charge < mana_cost: self.append_colored(f"❌ Not enough charge to use scan. Needs {mana_cost} Charge.\n", "error"); self.root.bell(); return
             p.charge -= mana_cost; self.append_colored(f"🔭 Scan results for {to_letter_number(tx,ty)}:\n", "lore")
             self.append_colored(self.world[(tx, ty)].get("desc", "Mysterious space") + "\n", "lore")
             self.update_info_display(); return
@@ -4215,16 +4251,21 @@ class EnhancedGameApp:
             cost_type = action["cost_type"]
             cost_amount = action["cost_amount"]
             
+            # Only SPARE junk goes on the bench: stuff I can restock, or stuff no recipe even wants.
+            # Your one-of-a-kind parts, side-quest rewards included, stay in your pocket. I'm not letting
+            # you scrap the only Tiny Capacitor in the multiverse for a coin-flip, Morty.
+            spare_parts = [i for i, m in enumerate(p.crafting_materials)
+                           if m in RESTOCKABLE_PARTS or not any(m in r["materials"] for r in CRAFTING_RECIPES.values())]
             # Check whether you can pay the cost.
             if cost_type == "credits" and p.federation_credits < cost_amount:
                 self.append_colored(f"You need {cost_amount} Credits to do that here. You only have {p.federation_credits}.\n", "error"); self.root.bell(); return
-            elif cost_type == "material" and not p.crafting_materials:
-                self.append_colored("You need at least one spare crafting material to tinker with.\n", "error"); self.root.bell(); return
-                
+            elif cost_type == "material" and not spare_parts:
+                self.append_colored("You need at least one spare crafting material to tinker with. Your one-of-a-kind parts don't count, Morty, I'm not letting you scrap those.\n", "error"); self.root.bell(); return
+
             # Pay the cost.
             self.append_colored(action["flavor"] + "\n", "lore")
             if cost_type == "credits": p.federation_credits -= cost_amount
-            elif cost_type == "material": p.crafting_materials.pop(random.randrange(len(p.crafting_materials)))
+            elif cost_type == "material": p.crafting_materials.pop(random.choice(spare_parts))
             
             self.update_info_display()
             
@@ -4266,8 +4307,11 @@ class EnhancedGameApp:
             elif motif_data["motif"] == "alien_market":
                 if random.random() < 0.2: # 20% shot at an actually good item.
                     rare_item = random.choice(["Plumbus", "Mega Seed", "Fleeb"])
-                    if rare_item == "Mega Seed" and not getattr(p, "mega_seed_injector_built", False): p.crafting_materials.append(rare_item)
+                    # Same sorting rule as picking it up off the floor: crafting parts go in the crafting
+                    # pile, or the bench can't see 'em. A Plumbus in your pocket is no good to a recipe, Morty.
+                    if self._is_crafting_material(rare_item): p.crafting_materials.append(rare_item)
                     else: p.inventory.append(rare_item)
+                    if rare_item == "Plumbus": p.plumbuses_collected += 1
                     self.append_colored(f"The box contains... a {rare_item}! What a steal!\n", "achievement")
                 else: # 80% of the time it's junk. That's gambling, Morty.
                     self.append_colored("You open the box to find a perfectly ordinary rock. You've been scammed.\n", "error")
@@ -4336,7 +4380,7 @@ class EnhancedGameApp:
         self.append_colored("  attack: basic attack\n  flee: try to escape\n")
         self.append_colored("  plasma_blast: heavy hit (costs Charge)\n")
         self.append_colored("  mind_wipe: hit + stun the enemy a turn (costs Charge)\n")
-        self.append_colored("  echo_scream: double hit (costs HP)\n")
+        self.append_colored("  echo_scream: double hit (costs HP and Charge)\n")
         if self.player and self.player.race == "Neutrino Bomb": self.append_colored("  show_me_what_you_got: detonate the Neutrino Bomb (costs Charge)\n", "achievement")
         self.append_colored("  A failed or mistyped command never costs you a turn. Only real\n  actions do, so you won't get hit for typing something wrong.\n")
         if self.player and self.player.race == "Recon Visor":
@@ -4392,6 +4436,11 @@ class EnhancedGameApp:
     def _write_save(self, name, announce=True):
         if not self.player:
             if announce: self.append_colored("No game to save!\n", "error")
+            return False
+        # Dead Mortys don't get to save, Morty. Saving a corpse just stomps your last good save with
+        # a universe where you're already dead, and then every reload is a funeral. *burp* No.
+        if self.player.hp <= 0:
+            if announce: self.append_colored("🩸 You're dead, Morty. I'm not saving a corpse over your last good save. Load or start fresh.\n", "error"); self.root.bell()
             return False
         try:
             data = {"player": self.player, "world": self.world, "difficulty": self.difficulty, "width": self.width, "height": self.height,

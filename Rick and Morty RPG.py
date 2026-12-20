@@ -1472,7 +1472,8 @@ def generate_enhanced_game(width, height, difficulty=DifficultyLevel.NORMAL,
         # Player damage/turn: base 5 + level + gear (gadget/attachment add up to +4 dmg). Plasma blast ~2x,
         #   echo scream 2 strikes (then 1-turn cooldown).
         # Consumables, FIXED real values: Healing Serum = 10 HP (15 w/ Dark Matter Cell, +5 w/ Plumbus Pro);
-        #   Energy Cell = 15 Charge (20 w/ Dark Matter Cell); Fleeb = 75; Plumbus Repair Kit = full HP+Charge.
+        #   Energy Cell = 15 Charge (20 w/ Dark Matter Cell); Fleeb (75 Credits at Glexo's) = full HP+Charge;
+        #   Plumbus Repair Kit = full HP+Charge.
         # Expected combat stock used for balancing a fight: ~4 Healing Serums and ~3 Energy Cells.
         # Tuned so: trash = warm-up, mid-tier elites = real fights, named bosses = hard, beat them with
         #   smart consumable use / a tanky loadout / the Repair Kit. Numbers below assume a GEARED Morty.
@@ -4141,6 +4142,16 @@ class EnhancedGameApp:
             p.max_charge = min(p.max_charge + mana_boost, 999); p.charge = min(p.charge + mana_boost, p.max_charge); p.hp = max(1, p.hp - hp_loss)
             self.append_colored(f"🧠 You directly consume the Mega Seed! Your Max Charge permanently increases by {mana_boost}, but you lose {hp_loss} HP.\n", "success")
             check_achievements(p, self.world, self); self.update_info_display(); return
+        if item_name == "Fleeb":
+            # A Fleeb, Morty. The thing they rub on the dinglebop at the Plumbus factory. The fleeb has
+            # all of the fleeb juice, and fleeb juice is the good stuff, so you squeeze it and drink it.
+            # Full HP, full Charge, one shot. That's why Glexo charges 75 for it. Worth it. *burp*
+            p.inventory.remove(item_name)
+            hp_gain = p.max_hp - p.hp; charge_gain = p.max_charge - p.charge
+            p.hp = p.max_hp; p.charge = p.max_charge
+            self.append_colored("🫧 You squeeze the Fleeb. All of the fleeb juice comes out, and you drink it, because you're Morty and nobody told you not to.\n", "achievement")
+            self.append_colored(f"✨ It's disgusting. It's also incredible. HP +{hp_gain}, Charge +{charge_gain}. You're back to full.\n", "success")
+            self.update_info_display(); return
         if item_name in CRAFTING_RECIPES:
             recipe = CRAFTING_RECIPES[item_name]; self.append_colored(f"🔮 You activate {self._np(item_name)}!\n", "success"); self.append_colored(f"✨ {recipe['effect']}\n", "achievement")
             if item_name == "Mega Seed Injector":
@@ -4394,7 +4405,7 @@ class EnhancedGameApp:
         self.append_colored("  Press Tab to cycle through only the actions you can take right now.\n")
         self.append_colored("  Type a letter first to narrow it (e.g. 'g'+Tab). After a command\n  that needs a target (get / use / give / craft / buy / sell), Tab\n  cycles the valid choices (e.g. 'get'+space+Tab lists what's here).\n")
         self.append_colored("\nMOVE:\n", "achievement"); self.append_colored("  north / south / east / west  (or n / s / e / w): hop one dimension over\n  on Rick's spare portal gun (its coordinate dial is welded shut)\n"); self.append_colored("  portal_jump <X> <Y>: jump to any visited coord, even out of a fight\n  (needs the Portal Gun (Replica) you build yourself, 10 Charge a jump)\n")
-        self.append_colored("\nTALK & INTERACT:\n", "achievement"); self.append_colored("  talk: speak to whoever is here\n"); self.append_colored("  give <item>: hand an item to the NPC here\n"); self.append_colored("  get <item>: pick something up\n"); self.append_colored("  use <item>: use a gadget/consumable (e.g. Healing Serum, Energy Cell)\n"); self.append_colored("  look / examine / l: re-describe the room or a target\n"); self.append_colored("  hint / quest: your current objective and where to go next\n"); self.append_colored("  search: dig up useful intel/clues hidden in a special room\n")
+        self.append_colored("\nTALK & INTERACT:\n", "achievement"); self.append_colored("  talk: speak to whoever is here\n"); self.append_colored("  give <item>: hand an item to the NPC here\n"); self.append_colored("  get <item>: pick something up\n"); self.append_colored("  use <item>: use a gadget/consumable (e.g. Healing Serum, Energy Cell,\n  or a Fleeb, whose juice puts you back to full HP and Charge)\n"); self.append_colored("  look / examine / l: re-describe the room or a target\n"); self.append_colored("  hint / quest: your current objective and where to go next\n"); self.append_colored("  search: dig up useful intel/clues hidden in a special room\n")
         self.append_colored("\nSPECIAL-ROOM ACTIONS (used to retrieve quest items):\n", "achievement"); self.append_colored("  eat, observe, play, tinker, negotiate, listen, scavenge, haggle,\n  investigate, call, harvest, order, bribe, connect\n"); self.append_colored("  (Tab will suggest the right one when you're standing in such a room.)\n")
         self.append_colored("\nSHOP (only at Glexo's Pawn Shop, marked $ on the map):\n", "success"); self.append_colored("  list: see what's for sale\n  buy <item> / sell <item>\n")
         self.append_colored("\nCOMBAT (typed directly, no 'cast'):\n", "combat")

@@ -24,6 +24,7 @@
 - Portaling out of a fight is official now. No flee roll, the portal doesn't miss. Tab offers it mid-fight once you've built the gun, the regular monster waits for you like when you flee, and a hidden ambusher skulks off somewhere else like when you flee. Your messages also stopped getting eaten when the new room loads, and jumping to the room you're already standing in gets told off instead of costing you Charge.
 - The Act I garage isn't my garage anymore, because you start IN my garage and that was confusing everybody. The Void Shard's stuck in some long-dead Rick's abandoned garage. Zeep and your hint say so too.
 - And when the core's done I quit telling you to "enjoy the apocalypse you helped cause." There's no apocalypse, Morty. There's a drive-thru.
+- The Fleeb finally does something. Glexo was charging you 75 Credits for a Fleeb that did absolutely nothing when you used it, which is a scam even by pawn-shop standards. A Fleeb is the thing they rub on the dinglebop at the Plumbus factory, and the fleeb has all of the fleeb juice. Now you `use` it, squeeze it, drink the juice, and you're back to full HP and full Charge in one gross gulp. That's what the 75 Credits buys you. The market's mystery box still coughs one up now and then too.
 
 ## v1.4.2.0 - 2026-06-15
 **The git-gud-or-die update**

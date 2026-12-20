@@ -25,6 +25,11 @@
 - The Act I garage isn't my garage anymore, because you start IN my garage and that was confusing everybody. The Void Shard's stuck in some long-dead Rick's abandoned garage. Zeep and your hint say so too.
 - And when the core's done I quit telling you to "enjoy the apocalypse you helped cause." There's no apocalypse, Morty. There's a drive-thru.
 - The Fleeb finally does something. Glexo was charging you 75 Credits for a Fleeb that did absolutely nothing when you used it, which is a scam even by pawn-shop standards. A Fleeb is the thing they rub on the dinglebop at the Plumbus factory, and the fleeb has all of the fleeb juice. Now you `use` it, squeeze it, drink the juice, and you're back to full HP and full Charge in one gross gulp. That's what the 75 Credits buys you. The market's mystery box still coughs one up now and then too.
+- Every achievement now pays out what it promises, because some of them were just lying to you, Morty. Writing checks the code couldn't cash.
+  - **Show Me What You Got!** promised Cromulon's Blessing and handed you squat. Now the blessing is real: +50 XP the second that big head goes down. Five XP was an insult anyway, so I bumped it.
+  - **Master Crafter Rick** promised to "unlock all recipes," which were already all unlocked from minute one. Genius. Now it gives you Rick-Grade Tinkering: workbench tinkering never blows up in your face again. And it actually counts three DIFFERENT gadgets now, like the description says, not the same one built twice off a lucky Fabricator Drone roll.
+  - **Collector of Oddities** promised "more interesting loot" and did nothing. Now it's Hoarder's Luck: the alien market's mystery box finds rare loot twice as often, and Blips and Chitz quits rigging the games on you.
+  - **Schmeckle Millionaire** called its reward a "price reduction," but nothing ever got cheaper. What it really does is pay you +2 extra Credits from every Credit pile worth 10 or more, so now the name says that: Schmeckle Magnet.
 
 ## v1.4.2.0 - 2026-06-15
 **The git-gud-or-die update**

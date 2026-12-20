@@ -1001,17 +1001,18 @@ ACHIEVEMENTS = [
     Achievement("Side Quest Morty", "Complete all side quests", "Morty Jr.'s Respect (+10% XP from all sources)", "len(player.subquest_ack) >= len(EXTENDED_SUBQUESTS)"),
     Achievement("Interdimensional Explorer", "Visit every room on the map", "+10 Max HP", "len(player.visited) >= total_rooms"),
     Achievement("Federation Fighter", "Defeat 15 monsters", "+5 Damage Bonus", "player.placed_monsters_defeated >= 15"),
-    Achievement("Master Crafter Rick", "Craft 3 unique items", "New crafting recipes unlocked (all recipes become available)", "player.items_crafted >= 3"),
+    # Three DIFFERENT gadgets, Morty. Building the same one twice off a lucky Fabricator Drone roll doesn't make you a craftsman.
+    Achievement("Master Crafter Rick", "Craft 3 different gadgets", "Rick-Grade Tinkering (workbench tinkering never blows up in your face again)", "len(player.crafted_recipes) >= 3"),
     Achievement("Galaxy Brain (C-137)", "Uncover every scrap of intel hidden across the dimensions", "+10 Max Charge", "len(player.lore_fragments) >= app.total_lore_fragments_count"),
     Achievement(
         "Collector of Oddities",
         "Collect 25 items",
-        "Strange Hoarder’s Luck (+a bit more interesting loot overall).",
+        "Hoarder's Luck (the alien market's mystery box finds rare loot twice as often, and Blips and Chitz quits rigging the games on you)",
         "player.total_items_collected >= 25"
     ),
-    Achievement("Schmeckle Millionaire", "Have 50 Federation Credits at once", "Permanent Price Reduction (gain 2 extra credits for every 10 credits found)", "player.federation_credits >= 50"),
+    Achievement("Schmeckle Millionaire", "Have 50 Federation Credits at once", "Schmeckle Magnet (+2 extra Credits from every Credit pile worth 10 or more)", "player.federation_credits >= 50"),
     Achievement("Survived a Jerry", "Complete the game without dying", "Jerry-Proof Vest (+1 Armor)", "player.deaths == 0 and game_complete"),
-    Achievement("Show Me What You Got!", "Defeat a Cromulon", "Cromulon's Blessing (gain 5 XP)", "cromulon_defeated_count >= 1"),
+    Achievement("Show Me What You Got!", "Defeat a Cromulon", "Cromulon's Blessing (+50 XP)", "cromulon_defeated_count >= 1"),
     Achievement("Plumbus Pro", "Collect a Plumbus", "Plumbus Mastery (Healing Serums heal for 5 more HP)", "player.plumbuses_collected >= 1 or 'Plumbus' in player.inventory or 'Plumbus' in player.crafting_materials or 'Plumbus Repair Kit' in player.inventory"),
     Achievement("Mega Seed Master", "Use 1 Mega Seed", "Enhanced Intelligence (+3 Max Charge)", "mega_seeds_used >= 1"),
 ]
@@ -1641,6 +1642,10 @@ def check_achievements(player, world, app_instance=None):
                 elif ach.name == "Survived a Jerry": player.base_armor += 1
                 elif ach.name == "Plumbus Pro": player.plumbus_pro_active = True
                 elif ach.name == "Mega Seed Master": player.max_charge += 3; player.charge = min(player.charge+3, player.max_charge)
+                elif ach.name == "Show Me What You Got!":
+                    # The Cromulons liked what you got. Here's the blessing I promised, for real this time. *burp*
+                    if app_instance: app_instance.grant_xp(50, "Cromulon's Blessing")
+                    else: player.xp += 50
                 if app_instance: app_instance._recalc_passives(); app_instance.update_info_display()
         except Exception as _ach_err:
             # A truly busted condition shouldn't crash the whole game, but I'm also not gonna
@@ -2770,7 +2775,7 @@ class EnhancedGameApp:
                         elif "len(player.subquest_ack) >= len(EXTENDED_SUBQUESTS)" in achievement.condition: cat_content += f"   📊 Progress: {len(self.player.subquest_ack)}/{len(EXTENDED_SUBQUESTS)} side quests completed\n"
                         elif "len(player.visited) >= total_rooms" in achievement.condition: cat_content += f"   📊 Progress: {len(self.player.visited)}/{len(self.world)} rooms visited\n"
                         elif "player.placed_monsters_defeated >= 15" in achievement.condition: cat_content += f"   📊 Progress: {self.player.placed_monsters_defeated}/15 enemies defeated\n"
-                        elif "player.items_crafted >= 3" in achievement.condition: cat_content += f"   📊 Progress: {self.player.items_crafted}/3 items crafted\n"
+                        elif "len(player.crafted_recipes) >= 3" in achievement.condition: cat_content += f"   📊 Progress: {len(getattr(self.player, 'crafted_recipes', set()))}/3 different gadgets crafted\n"
                         elif "len(player.lore_fragments) >= app.total_lore_fragments_count" in achievement.condition: cat_content += f"   📊 Progress: {len(self.player.lore_fragments)}/{self.total_lore_fragments_count} lore fragments collected\n"
                         elif "player.total_items_collected >= 25" in achievement.condition: cat_content += f"   📊 Progress: {self.player.total_items_collected}/25 items collected\n"
                         elif "player.federation_credits >= 50" in achievement.condition: cat_content += f"   📊 Progress: {self.player.federation_credits}/50 Federation Credits acquired\n"
@@ -4305,6 +4310,8 @@ class EnhancedGameApp:
             # Blips and Chitz: random buff, debuff, or reward. Roll the dice.
             if motif_data["motif"] == "blips_and_chitz":
                 outcomes = ["buff_hp", "buff_charge", "find_credits", "get_scammed", "flavor_roy"]
+                # Collector of Oddities: Blips and Chitz knows a serious hoarder when it sees one and quits rigging the games.
+                if any(a.name == "Collector of Oddities" and a.unlocked for a in ACHIEVEMENTS): outcomes.remove("get_scammed")
                 result = random.choice(outcomes)
                 if result == "buff_hp":
                     p.hp = min(p.max_hp, p.hp + 5)
@@ -4324,6 +4331,8 @@ class EnhancedGameApp:
             # Rick's Garage: tinker and walk out with a new item.
             elif motif_data["motif"] == "rick's_garage":
                 outcomes = ["new_material", "consumable", "failure"]
+                # Master Crafter Rick: three different gadgets in, you've learned not to blow up the bench. Mostly. Okay, entirely.
+                if any(a.name == "Master Crafter Rick" and a.unlocked for a in ACHIEVEMENTS): outcomes.remove("failure")
                 result = random.choice(outcomes)
                 if result == "new_material":
                     new_mat = random.choice(["Rickium Alloy", "Cognitive Fabric", "Neural Processor"])
@@ -4337,7 +4346,9 @@ class EnhancedGameApp:
                     self.append_colored("The parts explode in a shower of sparks, leaving behind useless slag.\n", "error")
             # Alien Market: gamble for something rare.
             elif motif_data["motif"] == "alien_market":
-                if random.random() < 0.2: # 20% shot at an actually good item.
+                # 20% shot at an actually good item. Collector of Oddities doubles it, because hoarders know where the good boxes are.
+                rare_odds = 0.4 if any(a.name == "Collector of Oddities" and a.unlocked for a in ACHIEVEMENTS) else 0.2
+                if random.random() < rare_odds:
                     rare_item = random.choice(["Plumbus", "Mega Seed", "Fleeb"])
                     # Same sorting rule as picking it up off the floor: crafting parts go in the crafting
                     # pile, or the bench can't see 'em. A Plumbus in your pocket is no good to a recipe, Morty.

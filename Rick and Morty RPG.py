@@ -553,9 +553,9 @@ STORY_CHAT = {
         },
         "retrieve": {
             "story": [
-                "President Morty pockets the stick. \"Good. The last piece Rick wants is a Bottled Black Hole, behind a dark portal under my Citadel.\"",
+                "President Morty pats the pocket where the data-stick went. \"Good. The last piece Rick wants is a Bottled Black Hole, behind a dark portal under my Citadel.\"",
                 "\"INVESTIGATE the portal in the dark chamber. The Black Hole will come to you. I've already arranged for it to.\"",
-                "\"Try not to fall in, me. I have uses for you that require you whole. For now.\"",
+                "\"Don't get curious and lean over the edge, me. Curious Mortys come out the other side of that portal as somebody else's problem.\"",
             ],
             "cycle": [
                 "\"Return to the dark portal chamber and INVESTIGATE the portal for the Bottled Black Hole.\"",

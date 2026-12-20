@@ -2369,7 +2369,9 @@ class EnhancedGameApp:
         # Do NOT re-apply it here or base_armor balloons by +1 on every recalc, and that runs on
         # damn near every action, so you'd end up with infinite armor. I caught that. You're welcome.
         p.armor = p.base_armor + p.item_armor_bonus; p.damage_bonus = p.base_damage_bonus + p.item_damage_bonus
-    def grant_xp(self, amount: int, source: str = ""):
+    def grant_xp(self, amount: int, source: str = "", quiet: bool = False):
+        # quiet skips the "You gain X XP" line and nothing else. The cheats use it so a board-clear
+        # doesn't print forty XP lines. Level-ups still shout, because those matter.
         if amount <= 0 or not self.player: return
         p = self.player
         if p.xp_bonus_active: amount = int(amount * (1 + p.xp_bonus_percent / 100))
@@ -2385,7 +2387,7 @@ class EnhancedGameApp:
         msg = f"🌀 You gain {amount} XP"
         if source: 
             msg += f"  ({source})"
-        self.append_colored(msg + "\n", "success")
+        if not quiet: self.append_colored(msg + "\n", "success")
         if p.level > old_level:
             self.root.bell()
             inc = p.level - old_level; p.base_damage_bonus += inc; p.max_charge += 2 * inc; p.max_hp += 2 * inc
@@ -3451,40 +3453,63 @@ class EnhancedGameApp:
                 rm["visited"] = True; p.visited.add(pos); p.teleport_locations.add(pos)
             self.append_colored("🧠 Cheat: all rooms revealed.\n", "success")
             self.update_enhanced_map(); self.update_minimap(); self.update_info_display(); return
+        # The cheats skip the WALKING, Morty, not the rules. Every item, kill and gadget pays out exactly
+        # what it pays out when you do it by hand: same Credits, same XP, same counters, same perks.
+        # Otherwise every test I run with these is testing a game nobody actually plays.
         if command == "uuddlrlrbastart":  # Vacuum up every loose item on the map. Finders keepers.
-            scooped = 0
+            scooped = 0; xp_before = p.xp
+            quest_items = [q["item"] for q in EXTENDED_QUESTS]
             for pos, rm in self.world.items():
                 for it in rm["items"][:]:
-                    if it == "Federation Credits": p.federation_credits += random.randint(5, 15)
-                    elif it == "Mega Seed" and getattr(p, "mega_seed_injector_built", False): p.inventory.append(it)
-                    elif any(it in r["materials"] for r in CRAFTING_RECIPES.values()): p.crafting_materials.append(it)
-                    else: p.inventory.append(it)
+                    # Same payout as picking it up by hand in get_specific_item. Schmeckle Magnet included.
+                    if it == "Federation Credits":
+                        amt = random.randint(5, 15)
+                        if any(a.name == "Schmeckle Millionaire" and a.unlocked for a in ACHIEVEMENTS):
+                            amt += (amt // 10) * 2
+                        p.federation_credits += amt; xp = 1
+                    else:
+                        if self._is_crafting_material(it): p.crafting_materials.append(it)
+                        else: p.inventory.append(it)
+                        if it == "Plumbus": p.plumbuses_collected += 1
+                        xp = 3 if it in quest_items else 1
                     p.total_items_collected += 1; scooped += 1
                     self._strip_found_sentence(rm, it); rm["items"].remove(it)
-                    rm["visited"] = True; p.visited.add(pos)
-            self.append_colored(f"🍺 Cheat: {scooped} loose item(s) collected.\n", "success")
+                    rm["visited"] = True; p.visited.add(pos); p.teleport_locations.add(pos)
+                    self._recalc_passives()
+                    self.grant_xp(xp, quiet=True)  # one item at a time, like real, so the rounding and level-ups match
+            self.append_colored(f"🍺 Cheat: {scooped} loose item(s) collected. +{p.xp - xp_before} XP.\n", "success")
             self._recalc_passives(); self.update_enhanced_map(); self.update_minimap(); self.update_info_display()
             check_achievements(p, self.world, self); return
         if command == "mr5niper5ux":  # One-shot every enemy and loot the corpses. Efficient.
-            wiped = grabbed = placed_wiped = 0
+            wiped = grabbed = 0; xp_before = p.xp
             for pos, rm in self.world.items():
-                if rm.get("monster"):
-                    mon = rm["monster"]
-                    if not getattr(mon, "hidden", False): placed_wiped += 1
-                    for it in (mon.loot or [])[:]:
-                        if it == "Federation Credits": p.federation_credits += 1
-                        elif it == "Mega Seed" and getattr(p, "mega_seed_injector_built", False): p.inventory.append(it)
-                        elif any(it in r["materials"] for r in CRAFTING_RECIPES.values()): p.crafting_materials.append(it)
+                mon = rm.get("monster")
+                if not mon: continue
+                # Same kill as handle_combat: scale it to your level like walking in would, then pay out.
+                self._level_scale_monster(mon)
+                is_hidden = getattr(mon, "hidden", False)
+                rm["monster"] = None; rm["last_defeated_monster"] = mon.name
+                rm["visited"] = True; p.visited.add(pos); p.teleport_locations.add(pos)
+                p.monsters_defeated += 1; wiped += 1
+                if not is_hidden: p.placed_monsters_defeated += 1
+                if "Cromulon" in mon.name: p.cromulon_defeated_count += 1
+                if is_hidden:
+                    p.federation_credits += random.randint(2, 6)  # ambushers pay Credits only, not logged as items
+                elif mon.loot:
+                    credit_drops = mon.loot.count("Federation Credits")
+                    for it in [i for i in mon.loot if i != "Federation Credits"]:
+                        if any(it in r["materials"] for r in CRAFTING_RECIPES.values()): p.crafting_materials.append(it)
                         else: p.inventory.append(it)
                         p.total_items_collected += 1; grabbed += 1
-                    if "Cromulon" in mon.name: p.cromulon_defeated_count += 1
+                    if credit_drops:
+                        p.federation_credits += sum(random.randint(1, 5) for _ in range(credit_drops))
+                        p.total_items_collected += credit_drops; grabbed += credit_drops
                     mon.loot.clear()
-                    rm["last_defeated_monster"] = mon.name; rm["monster"] = None
-                    rm["visited"] = True; p.visited.add(pos); wiped += 1
-            p.monsters_defeated += wiped
-            p.placed_monsters_defeated += placed_wiped
+                self._recalc_passives()
+                self.grant_xp(mon.max_hp, quiet=True)
+            p.meeseeks_attack_doubled = False
             # No cascade here on purpose: this cheat is a board-clear, so re-seeding hidden ones would fight its whole point.
-            self.append_colored(f"💀 Cheat: {wiped} enemies evaporated; {grabbed} item(s) collected.\n", "success")
+            self.append_colored(f"💀 Cheat: {wiped} enemies evaporated; {grabbed} item(s) collected. +{p.xp - xp_before} XP.\n", "success")
             self._recalc_passives(); self.update_enhanced_map(); self.update_minimap(); self.update_info_display()
             check_achievements(p, self.world, self); return
         if command == "ucdclcrc":  # Hand yourself every craftable gadget. Skip the homework.
@@ -3493,10 +3518,10 @@ class EnhancedGameApp:
                 if itm not in p.inventory:
                     p.inventory.append(itm); crafted_now.append(itm)
                     p.items_crafted += 1; p.total_items_collected += 1; p.crafted_recipes.add(itm)
-            if "Mega Seed Injector" in p.inventory and not getattr(p, "mega_seed_injector_built", False):
-                p.mega_seed_injector_built = True
-                while "Mega Seed" in p.crafting_materials:
-                    p.crafting_materials.remove("Mega Seed"); p.inventory.append("Mega Seed")
+                    # Same on-build effects as the bench: the Injector's charge boost and nausea, my comms
+                    # rant about the Replica, the Goggles reveal. Skipping the materials is the only cheat.
+                    self._apply_post_craft_effects(itm)
+                    self._recalc_passives(); check_achievements(p, self.world, self)
             self.append_colored(f"🔧 Cheat: {len(crafted_now)} gadget(s) granted: {', '.join(crafted_now) if crafted_now else '(already had them all)'}.\n", "success")
             self._recalc_passives(); self.update_info_display(); self.update_enhanced_map(); self.update_minimap()
             check_achievements(p, self.world, self); return

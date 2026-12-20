@@ -72,7 +72,7 @@ EXTENDED_MOTIFS = [
     {"room": "A bustling alien marketplace, with strange creatures hawking even stranger wares.", "motif": "alien_market", "clue": "where bizarre goods are traded", "interaction": "haggle_vendor", "quest_barbs": ["Rick crackles in: \"Morty, you're trying to haggle with NO leverage and no reason to be here yet. You'll pay triple and come back with a cursed lamp. Do the story step first, then shop, genius.\"", "Rick: \"Oh great, Morty's negotiating. You couldn't haggle your way out of a timeshare seminar. The Conduit deal isn't open to you yet. Go advance the plot before you get fleeced.\"", "Rick sighs: \"Morty, these vendors smell a mark from nine stalls away, and right now that mark is you, for no reason, because you jumped the gun. Come back when the story actually sends you.\""], "hidden_lore": "Everything for sale here was technically stolen from a dimension that hasn't invented it yet. The vendors call it 'pre-tail.' The lawyers call it 'unreachable, please stop asking.'",
      "repeatable_action": {"cost_type": "credits", "cost_amount": 10, "flavor": "You try your luck haggling with a shifty-looking vendor for a 'mystery box'..."}},
     {"room": "A room full of Plumbuses, each one unique and perfect in its own way.", "motif": "plumbus_factory", "clue": "where Plumbuses are born", "interaction": "examine_plumbus", "hidden_lore": "A Plumbus starts with a dinglebop, gets smoothed with a grumbo, and involves three steps no sober being has witnessed in full. Every home owns one. Nobody can explain why."},
-    {"room": "A dark, ominous chamber with a giant, glowing green portal throbbing at its center.", "motif": "dark_portal_chamber", "clue": "where realities converge", "interaction": "investigate_portal", "quest_barbs": ["Rick's voice snaps in: \"Morty, do NOT go poking your face into a strange portal because you're bored. That's a great way to come back inside out. The Singularity step isn't live yet. Walk away from the glowy hole.\"", "Rick: \"Investigating the portal, are we? You, the kid who once got lost in a corn maze. There's nothing here for you yet, Morty. Follow the actual story before you fall into fourteen dimensions at once.\"", "Rick groans: \"Morty, last time you 'investigated' something glowing you spent a week as a rumor. It's not time. Do the steps in order and stop free-styling near reality-tearing equipment.\""], "hidden_lore": "Portal fluid is concentrated 'somewhere else.' Drink it and you don't go anywhere. You just briefly become a rumor in fourteen dimensions at once. So: don't drink the portal fluid."},
+    {"room": "A dark, ominous chamber with a giant, glowing green portal throbbing at its center.", "motif": "dark_portal_chamber", "clue": "where realities converge", "interaction": "investigate_portal", "quest_barbs": ["Rick's voice snaps in: \"Morty, do NOT go poking your face into a strange portal because you're bored. That's a great way to come back inside out. The Black Hole step isn't live yet. Walk away from the glowy hole.\"", "Rick: \"Investigating the portal, are we? You, the kid who once got lost in a corn maze. There's nothing here for you yet, Morty. Follow the actual story before you fall into fourteen dimensions at once.\"", "Rick groans: \"Morty, last time you 'investigated' something glowing you spent a week as a rumor. It's not time. Do the steps in order and stop free-styling near reality-tearing equipment.\""], "hidden_lore": "Portal fluid is concentrated 'somewhere else.' Drink it and you don't go anywhere. You just briefly become a rumor in fourteen dimensions at once. So: don't drink the portal fluid."},
     {"room": "A sterile, white chamber, echoing with the sound of tiny footsteps.", "motif": "meeseeks_box_room", "clue": "where existence is pain", "interaction": "call_meeseeks", "quest_barbs": ["Rick crackles in: \"Morty, do not smack that Meeseeks box for fun. Every one you spawn is in screaming agony from the second it exists, and you've got no task for it yet. Leave the poor blue guys alone and do the story.\"", "Rick: \"Oh, you wanna call a Meeseeks? With no goal? So it can suffer pointlessly and then resent you? That's dark even for me, Morty. It's not time. Step away from the box.\"", "Rick sighs: \"Morty, a Meeseeks with no clear task is a countdown to a murder, and right now the task is 'nothing,' because you skipped ahead. Follow the plan before you spawn a problem.\""], "hidden_lore": "A Meeseeks blinks into existence already in pain and stays that way until its one task is done. Rick files this under 'features.' The Meeseeks files it under 'grounds for a lawsuit.'"},
     {"room": "A shimmering, iridescent cave where rare Mega Seeds grow, guarded by protective flora.", "motif": "mega_seed_cave", "clue": "where knowledge blossoms", "interaction": "harvest_seed", "hidden_lore": "Mega Seeds spike your IQ to galaxy-brain levels for about an hour. The comedown involves deep regret, one tearful confession, and a heartfelt apology to a houseplant."},
     {"room": "A dimly lit, futuristic bar populated by various alien species, many of whom look menacing.", "motif": "blips_bar", "clue": "where alien drinks flow", "interaction": "order_drink", "rick_barbs": ["Rick's voice blares in your ear: \"Are you DRINKING right now, Morty? I'm supposed to be the day-drinker in this operation, that's MY thing, and you're at some bar ordering rounds while I'm out here doing the actual science. Put the glass down and go find what I sent you for.\"", "Rick snaps over comms: \"Morty, that bar is full of guys with bounties on their heads, and you're worried about your TAB? You're fourteen, buddy. Order a juice box of self-respect and get moving.\"", "Rick cackles, then stops: \"Ohhh you think you're so cool, Morty, sidling up to the alien bar. You can't even handle root beer. Get out of there before something with four mouths adopts you as a snack.\""], "hidden_lore": "Half the regulars here are wanted across nine galaxies; the other half are bounty hunters too drunk to collect. The bartender stays neutral and overcharges everyone with perfect fairness."},
@@ -186,25 +186,26 @@ EXTENDED_QUESTS = [
         completion="Flux Stabilizer installed.",
     ),
     dict(
-        act="Act V: The Smartest Morty", title="The Heart of the Curve",
+        act="Act V: The Smartest Morty", title="A Black Hole Under the Citadel",
         character="President Morty", giver_npc="President Morty",
         persona="Calm, calculating, chillingly intelligent. Smiles like he already planned this.",
         motif=9,  # dark_portal_chamber, you investigate. *burp*
         rick_gift="Encrypted Data-Stick",
-        rick_send=("Rick: \"Last part's a Curve-Stabilized Singularity, and the only one in "
-                   "reach is behind a dark portal President Morty controls. I don't trust that "
-                   "kid as far as I can throw a galaxy, but take him this data-stick and get me "
-                   "the part. Then we're DONE, {pc}.\""),
+        rick_send=("Rick: \"Last part's a Bottled Black Hole, and the only one in reach is "
+                   "in a portal chamber under the Citadel. The Citadel runs on President Morty "
+                   "now, and I can't set foot in there without a thousand Ricks trying to arrest "
+                   "me. I don't trust that kid as far as I can throw a galaxy, but take him this "
+                   "data-stick and get me the part. Then we're DONE, {pc}.\""),
         char_need=("President Morty pockets the data-stick, unsmiling. \"Rick always needs one "
-                   "last favor. The Singularity sits inside the dark portal chamber. INVESTIGATE "
+                   "last favor. The Black Hole sits inside the dark portal chamber. INVESTIGATE "
                    "the portal. Try not to fall in. I have plans that require you intact.\""),
-        item="Curve-Stabilized Singularity",
-        retrieve_story="You investigate the throbbing green portal. A pinprick of impossible density drifts out: the Curve-Stabilized Singularity.",
-        rick_install=("Rick seats the Singularity. The OMNI-CORE hums to life. \"That's it, {pc}. "
+        item="Bottled Black Hole",
+        retrieve_story="You investigate the throbbing green portal. A pinprick of impossible density drifts out in a humming containment bottle: the Bottled Black Hole.",
+        rick_install=("Rick seats the Black Hole. The OMNI-CORE hums to life. \"That's it, {pc}. "
                       "We did it. Infinite, guilt-free power forever.\""),
-        core_part="Singularity Heart",
-        riddle_extra="The Curve-Stabilized Singularity is inside the dark portal chamber. INVESTIGATE the portal.",
-        completion="Singularity Heart installed. OMNI-CORE complete.",
+        core_part="Black Hole Heart",
+        riddle_extra="The Bottled Black Hole is inside the dark portal chamber under the Citadel. INVESTIGATE the portal.",
+        completion="Black Hole Heart installed. OMNI-CORE complete.",
     ),
 ]
 
@@ -337,6 +338,19 @@ STORY_CHAT = {
                 "\"Still impressed by my work? Good instinct. Now shoo.\"",
             ],
         },
+        "final": {
+            # Only after the OMNI-CORE flies. This is where the stuff they hinted at pays off, Morty.
+            "story": [
+                "Zeep's arms are crossed. \"I said I'd watch it fail in person. I rode the whole flight inside my own casing. It did not fail. Do you understand how much that bothers me?\"",
+                "\"He flew a ship on MY casework to buy a condiment. The greatest power source in the multiverse, and its maiden voyage was a drive-thru.\"",
+                "\"...Tell him the accord stands. And that next time he can ask me himself. He won't. Go.\"",
+            ],
+            "cycle": [
+                "Zeep scowls. \"It works. Stop reminding me.\"",
+                "\"I'm drafting a better core out of spite. Leave me to it.\"",
+                "\"Tell Rick the casing will outlast his ego. Barely.\"",
+            ],
+        },
     },
     "Birdperson": {
         "arrive": {
@@ -385,6 +399,18 @@ STORY_CHAT = {
                 "Birdperson inclines his head. \"We are square, young one. Tell Rick that Birdperson kept his word.\"",
                 "\"There is nothing more here. The wasteland keeps its silence now.\"",
                 "\"Go in peace, {pc}. You carried it well.\"",
+            ],
+        },
+        "final": {
+            "story": [
+                "Birdperson looks at the sky for a long time. \"I heard what powers the ship now. Parts, not people. No one is kept in a box to run it.\"",
+                "\"For Rick, that is a large thing. He will never say so. So I say it for him, to you.\"",
+                "\"The war is over for today, {pc}. Rest. Even soldiers are allowed that.\"",
+            ],
+            "cycle": [
+                "\"Rest, young one. Rick kept his word this time.\"",
+                "Birdperson nods slowly. \"The ship flies on parts, not people. Remember that he chose that.\"",
+                "\"Go in peace, {pc}. You have earned it twice over.\"",
             ],
         },
     },
@@ -437,6 +463,18 @@ STORY_CHAT = {
                 "\"You're alright, little Morty. Squanch on.\"",
             ],
         },
+        "final": {
+            "story": [
+                "Squanchy whistles low. \"Told ya the wrong squanchers were sniffin' after Rick's shopping list, baby. Things with teeth, hidin' in the dark.\"",
+                "\"And you're still standin'. Little errand-Morty, squanchin' through all of it.\"",
+                "\"Next bottle of Eyehole's on me. Don't tell Rick, he'll want half.\"",
+            ],
+            "cycle": [
+                "Squanchy toasts you. \"To the Morty who didn't get squanched. Cheers, baby.\"",
+                "\"Rick's ship is runnin' on MY conduit. Squanchy's legacy, sweetie.\"",
+                "\"Squanch on, little Morty. Squanch ON.\"",
+            ],
+        },
     },
     "Mr. Meeseeks": {
         "arrive": {
@@ -487,6 +525,18 @@ STORY_CHAT = {
                 "\"You're a good Morty. Tell Rick a Meeseeks said hi. And that he's a monster. Both!\"",
             ],
         },
+        "final": {
+            "story": [
+                "The Meeseeks freezes mid-twitch. \"Wait. WAIT. The core's done? The ship flew? Then the chain is COMPLETE, Morty!\"",
+                "\"My task was never helping YOU. It was helping you FINISH! And you FINISHED! Oh, oh, I can feel it, Morty!\"",
+                "\"Tell Rick he's still a monster! A monster who finishes things! ALL DONE!\" He beams at you and goes POOF.",
+            ],
+            "cycle": [
+                "An empty Meeseeks box sits where he stood. It hums a little. It sounds happy.",
+                "Nothing here but a quiet blue box and a faint smell of accomplishment.",
+                "The Meeseeks box is cold and still. Somebody finally got to stop.",
+            ],
+        },
     },
     "President Morty": {
         "arrive": {
@@ -503,26 +553,26 @@ STORY_CHAT = {
         },
         "retrieve": {
             "story": [
-                "President Morty pockets the stick. \"Good. The last piece Rick wants is a Curve-Stabilized Singularity, behind a dark portal I happen to control.\"",
-                "\"INVESTIGATE the portal in the dark chamber. The Singularity will come to you. I've already arranged for it to.\"",
+                "President Morty pockets the stick. \"Good. The last piece Rick wants is a Bottled Black Hole, behind a dark portal under my Citadel.\"",
+                "\"INVESTIGATE the portal in the dark chamber. The Black Hole will come to you. I've already arranged for it to.\"",
                 "\"Try not to fall in, me. I have uses for you that require you whole. For now.\"",
             ],
             "cycle": [
-                "\"Return to the dark portal chamber and INVESTIGATE the portal for the Curve-Stabilized Singularity.\"",
-                "President Morty gestures faintly. \"The Singularity waits behind the portal. INVESTIGATE it. It's expecting you.\"",
-                "\"Dark chamber. The portal. INVESTIGATE. Bring out the Singularity. You know the steps, me.\"",
+                "\"Return to the dark portal chamber and INVESTIGATE the portal for the Bottled Black Hole.\"",
+                "President Morty gestures faintly. \"The Black Hole waits behind the portal. INVESTIGATE it. It's expecting you.\"",
+                "\"Dark chamber. The portal. INVESTIGATE. Bring out the Black Hole. You know the steps, me.\"",
             ],
         },
         "to_rick": {
             "story": [
-                "President Morty studies the Singularity in your hands and smiles. \"There it is. The heart of Rick's little machine. The final piece on the board.\"",
+                "President Morty studies the Black Hole in your hands and smiles. \"There it is. The heart of Rick's little machine. The final piece on the board.\"",
                 "\"Take it to him. Watch him switch it on, so proud, so sure he built something that's his.\"",
                 "\"He didn't. But let's let him have the moment. Go on, me. Deliver the ending.\"",
             ],
             "cycle": [
-                "President Morty nods. \"Take the Singularity to Rick, me. The last move is his to think he made.\"",
+                "President Morty nods. \"Take the Black Hole to Rick, me. The last move is his to think he made.\"",
                 "\"Carry it to Rick. Everything finishes when he seats that piece.\"",
-                "\"Go. Give Rick his Singularity. I'll be watching how it all comes together.\"",
+                "\"Go. Give Rick his Black Hole. I'll be watching how it all comes together.\"",
             ],
         },
         "done": {
@@ -535,6 +585,18 @@ STORY_CHAT = {
                 "President Morty smiles. \"We're square, me. Give Rick my regards. He'll need them eventually.\"",
                 "\"Nothing more for now. Everything else is already in motion.\"",
                 "\"Run along. The board looks exactly how I wanted it to.\"",
+            ],
+        },
+        "final": {
+            "story": [
+                "President Morty doesn't look at you. He's looking at a wall of static. \"He found it. The tracker in the Black Hole. He dropped it in a sauce cup, me. A SAUCE CUP.\"",
+                "\"I wanted one flight's worth of readings off a Rick engine. Enough to learn how his ships tear through the edges of everything. Enough to plan a way OUT, me. Out of his Curve. Out of him.\"",
+                "He finally turns, and the smile's back. \"Enjoy the win, me. There are other ways out. I've been studying him for a very long time.\"",
+            ],
+            "cycle": [
+                "President Morty watches the static. \"Next time.\"",
+                "\"Go home, me. The board is reset. That's all.\"",
+                "He smiles thinly. \"Tell Rick I said well played. He'll hate that more than losing.\"",
             ],
         },
     },
@@ -591,8 +653,8 @@ RICK_CHAT = {
     },
     "complete": {
         "story": [
-            "Rick leans back, OMNI-CORE humming. \"It's done, {pc}. Infinite, guilt-free power. We actually pulled it off.\"",
-            "\"Five impossible parts, one tiny idiot grandson, zero deaths that mattered. I'd call that a win.\"",
+            "Rick leans back, OMNI-CORE humming. \"It's done, {pc}. No tiny civilization in the basement this time, nobody farmed to run it. One Meeseeks, but he was into it. Birdperson can quit giving me the look.\"",
+            "\"And yeah, I found President Morty's tracker. I built the scanner that knows, remember? Five impossible parts, one tiny idiot grandson, zero deaths that mattered. I'd call that a win.\"",
             "\"Go enjoy the multiverse, Morty. You earned, like, one afternoon of it. *burp* I earned a nap.\"",
         ],
         "cycle": [
@@ -3851,6 +3913,9 @@ class EnhancedGameApp:
     def handle_chapter_char_dialog(self, npc):
         p = self.player; step = self._cur_step(); ci = npc.quest_idx; ch = EXTENDED_QUESTS[ci]
         sc = STORY_CHAT.get(npc.name, {})
+        if step is None and "final" in sc:
+            # The OMNI-CORE flew. Now they get to say what they were hinting at the whole game.
+            self._staged_chat(f"{npc.name}:final", sc["final"]); return
         if step is None or ci < step["ci"]:
             if "done" in sc: self._staged_chat(f"{npc.name}:done", sc["done"])
             else: self.append_colored(f'{npc.name}: "We\'re square. Tell Rick he still owes me."\n', "lore")
@@ -3940,9 +4005,14 @@ class EnhancedGameApp:
             ("Rick doesn't even look up. 'It's a sauce I like, Morty. I'm not gonna apologize for "
              "likin' the, *burp*, the sauce.'\n", "quest", 1800, False),
             ("Deep in the Citadel, the ship's energy signature blips onto a massive monitor wall. "
-             "President Morty silently watches the universe's most dangerous spacecraft idle outside "
-             "the last fast-food joint in any reality still serving that sauce, saying nothing as he "
-             "quietly encrypts the data and files it away for later.\n", "success", 500, False),
+             "President Morty watches the universe's most dangerous spacecraft idle outside the last "
+             "fast-food joint in any reality still serving that sauce. The tracker he hid inside the "
+             "Black Hole is feeding him every reading off Rick's engine.\n", "success", 1900, False),
+            ("At the drive-thru, Rick licks sauce off his thumb, reaches back into the engine housing, and "
+             "plucks a tiny blinking chip off the Black Hole's bottle. 'Kid thinks I don't scan my parts, Morty.' He drops it in the "
+             "empty sauce cup and crushes the lid.\n", "quest", 1900, False),
+            ("The monitor wall goes to static. President Morty sits in the gray light for a long "
+             "moment. Then he smiles. 'Next time, Rick.'\n", "success", 500, False),
         ]
         def after_climax():
             self._suppress_true_ending = True
@@ -4520,6 +4590,14 @@ class EnhancedGameApp:
             # Old save from before the garage rename. The hub room (1,1) used to be called "Citadel Hub"
             # with the plaza description, which contradicted the story (Rick's in his garage). The name
             # was baked into the saved world, so loading kept showing the old one. Fix it on load.
+            # Old save from before the Act V part got renamed. The Curve-Stabilized Singularity is a
+            # Bottled Black Hole now, so swap the old name out of the bag and off any floor, or the
+            # quest would sit there waiting on an item that doesn't exist anymore.
+            OLD_A5, NEW_A5 = "Curve-Stabilized Singularity", "Bottled Black Hole"
+            self.player.inventory = [NEW_A5 if it == OLD_A5 else it for it in self.player.inventory]
+            for rm in self.world.values():
+                if isinstance(rm.get("items"), list):
+                    rm["items"] = [NEW_A5 if it == OLD_A5 else it for it in rm["items"]]
             hub = self.world.get((1, 1))
             if hub and hub.get("theme") == "hub":
                 hub["name"] = "Rick's Garage"

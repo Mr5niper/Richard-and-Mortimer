@@ -934,9 +934,9 @@ EXTENDED_SUBQUESTS = [
 ]
 # ===== Stats. HP, Charge, all the numbers that decide if you live. =====
 EXPANDED_RACES = [
-    {"name": "Force-Field Gauntlet", "hp_bonus": 5, "charge_bonus": -2, "special": "Rick's wrist-mounted shield projector. Soaks punishment for +5 Max HP, but the field constantly sips your reserves (-2 Charge). The sturdiest loadout in the garage."},
+    {"name": "Force-Field Gauntlet", "hp_bonus": 5, "charge_bonus": -2, "special": "Rick's wrist-mounted shield projector. Soaks punishment for +5 Max HP, the biggest HP boost of any main gadget, but the field constantly sips your reserves (-2 Charge)."},
     {"name": "Laser Pistol", "hp_bonus": 3, "charge_bonus": 1, "special": "Rick's go-to sidearm. +2 Damage, plus +3 Max HP and +1 Charge. Point, shoot, move on."},
-    {"name": "Recon Visor", "hp_bonus": 2, "charge_bonus": 2, "special": "A heads-up scanner with light plating. +1 Armor and a Scan that paints enemies in adjacent rooms. +2 Max HP / +2 Charge."},
+    {"name": "Recon Visor", "hp_bonus": 2, "charge_bonus": 2, "special": "A heads-up scanner with light plating. +1 Armor and a Scan that tells you how many enemies are lurking in the rooms right next to you. +2 Max HP / +2 Charge."},
     {"name": "Phoenix Implant", "hp_bonus": 4, "charge_bonus": -1, "special": "Salvaged Operation Phoenix tech. +4 Max HP and quietly knits you back together: it regenerates 1 HP every 5 moves. A little power-hungry (-1 Charge)."},
     {"name": "Neutrino Bomb", "hp_bonus": 0, "charge_bonus": 5, "special": "'In and out, twenty-minute adventure.' The most Charge of any loadout (+5) and a devastating charged blast in combat."},
     {"name": "Freeze Ray", "hp_bonus": 1, "charge_bonus": 3, "special": "Rick's freeze gun. A clean, balanced energy weapon: +3 Charge and +1 Max HP."},
@@ -944,9 +944,9 @@ EXPANDED_RACES = [
     {"name": "Kalaxian Crystals", "hp_bonus": -5, "charge_bonus": 0, "special": "Rick's favorite contraband. A reckless high: the lowest Max HP of any loadout (-5) and no special tricks. Pure, ill-advised vibes."},
 ]
 EXPANDED_CLASSES = [
-    {"name": "Dark Matter Cell", "hp_bonus": 0, "charge_bonus": 6, "special": "A volatile concentrated-dark-matter core: the most Charge of any attachment and the lowest HP, a glass cannon. Supercharges your Healing Serums and Energy Cells (+5 each), and its sensor pings nearby Quest-Rooms & the Pawn Shop (Q/$ shown dimmed)."},
+    {"name": "Dark Matter Cell", "hp_bonus": 0, "charge_bonus": 6, "special": "A volatile concentrated-dark-matter core: the most Charge of any attachment (+6), but no extra HP. Supercharges your Healing Serums and Energy Cells (+5 each), and its sensor pings nearby Quest-Rooms & the Pawn Shop (Q/$ shown dimmed)."},
     {"name": "Holo-Mapper", "hp_bonus": 2, "charge_bonus": 1, "special": "Projects the terrain ahead: SENSES nearby Items (I shown dimmed) and a 20% chance to reveal an adjacent room on entry. Well-rounded."},
-    {"name": "Universal Translator", "hp_bonus": 1, "charge_bonus": 3, "special": "Smooths every conversation: SENSES nearby Main-Quest NPCs (N shown dimmed). Talking sometimes turns up extra intel or a small HP/Charge boost."},
+    {"name": "Universal Translator", "hp_bonus": 1, "charge_bonus": 3, "special": "Smooths every conversation: SENSES nearby Main-Quest NPCs (N shown dimmed). Chatting with the side-quest crowd sometimes earns you a small HP/Charge boost."},
     {"name": "Targeting Chip", "hp_bonus": 3, "charge_bonus": 2, "special": "A combat-analysis implant: +1 Damage, +1 Armor, and DOUBLE XP from every kill, so you level up fastest. No radar, so you fight blind but grow strong."},
     {"name": "Fabricator Drone", "hp_bonus": 2, "charge_bonus": 4, "special": "A pocket builder-bot: SENSES nearby Side-Quest NPCs (S shown dimmed), the folks who hand you crafting parts. It also has a 25% chance to build an item without using up your materials."},
     {"name": "Parasite Scanner", "hp_bonus": 4, "charge_bonus": 0, "special": "Sniffs out infestations: SENSES nearby Enemies (E shown dimmed) and deals +2 Damage. Tough, but low on Charge."},
@@ -1534,7 +1534,7 @@ def generate_enhanced_game(width, height, difficulty=DifficultyLevel.NORMAL,
         # Player damage/turn: base 5 + level + gear (gadget/attachment add up to +4 dmg). Plasma blast ~2x,
         #   echo scream 2 strikes (then 1-turn cooldown).
         # Consumables, FIXED real values: Healing Serum = 10 HP (15 w/ Dark Matter Cell, +5 w/ Plumbus Pro);
-        #   Energy Cell = 15 Charge (20 w/ Dark Matter Cell); Fleeb (75 Credits at Glexo's) = full HP+Charge;
+        #   Energy Cell = 10 Charge (15 w/ Dark Matter Cell); Fleeb (75 Credits at Glexo's) = full HP+Charge;
         #   Plumbus Repair Kit = full HP+Charge.
         # Expected combat stock used for balancing a fight: ~4 Healing Serums and ~3 Energy Cells.
         # Tuned so: trash = warm-up, mid-tier elites = real fights, named bosses = hard, beat them with
@@ -2870,9 +2870,9 @@ class EnhancedGameApp:
         
         difficulty_var = tk.StringVar(value="normal")
         difficulties = [
-            ("Easy", "easy", "More health, weaker enemies, clearer hints"),
+            ("Easy", "easy", "More health, weaker enemies"),
             ("Normal", "normal", "Balanced experience for most players"),
-            ("Hard", "hard", "Stronger enemies, cryptic clues, less health"),
+            ("Hard", "hard", "Stronger enemies, less health"),
             ("Nightmare", "nightmare", "For masochists only - brutal difficulty")
         ]
         
@@ -3627,11 +3627,9 @@ class EnhancedGameApp:
             if len(parts) > 1:
                 typed_raw = " ".join(parts[1:]).strip()
                 if self._normalize_text(typed_raw) in {"federation credits", "credits", "credit"}:
-                    if "Federation Credits" in room["items"]:
-                        credits_amount = random.randint(5, 15);
-                        if any(a.name == "Schmeckle Millionaire" and a.unlocked for a in ACHIEVEMENTS): credits_amount += (credits_amount // 10) * 2
-                        p.federation_credits += credits_amount; room["items"].remove("Federation Credits"); self._strip_found_sentence(room, "Federation Credits"); p.total_items_collected += 1
-                        check_achievements(p, self.world, self); self.update_info_display(); self.print_room(); self.append_colored(f"💰 You collect {credits_amount} Federation Credits. Total: {p.federation_credits}\n", "success"); return
+                    # Same pickup as "get federation credits" or a bare "get", XP and Schmeckle Magnet included.
+                    # This used to be its own copy that forgot the XP. One door, Morty.
+                    if "Federation Credits" in room["items"]: self.get_specific_item("Federation Credits"); return
                     else: self.append_colored("💸 " + self._quip("nothing_to_take") + "\n", "error"); self.root.bell(); return
                 match = self._find_item_in_list(typed_raw, room["items"])
                 if match: self.get_specific_item(match)
@@ -4525,7 +4523,7 @@ class EnhancedGameApp:
         self.append_colored("\nINVENTORY / CRAFTING:\n", "achievement"); self.append_colored("  inventory / inv / i: what you carry\n  stats: your full character sheet\n  craft <item>: build a gadget (needs a side-quest reward piece + parts)\n")
         self.append_colored("\nGAME:\n", "lore"); self.append_colored("  map / journal / achievements: open those panels\n  save / load: save or load your game\n")
         self.append_colored("\nCLASS RADAR:\n", "success")
-        self.append_colored("  Your attachment faintly senses one kind of room a few tiles away, shown as a\n  DIMMED marker on the map before you've been there: Holo-Mapper=Items,\n  Parasite Scanner=Enemies, Dark Matter Cell=Quests/Shop, Universal Translator=Main NPCs,\n  Fabricator Drone=Side NPCs. Targeting Chip/Combat Exo-Rig/Portal Coil have no radar but\n  hit harder / level faster / move freer instead. (See 'Radar:' in your stats.)\n")
+        self.append_colored("  Your attachment faintly senses one kind of room a few tiles away, shown as a\n  DIMMED marker on the map before you've been there: Holo-Mapper=Items,\n  Parasite Scanner=Enemies, Dark Matter Cell=Quests/Shop, Universal Translator=Main NPCs,\n  Fabricator Drone=Side NPCs. Targeting Chip/Combat Exo-Rig/Portal Coil have no radar but\n  level faster / hit harder / move freer instead. (See 'Radar:' in your stats.)\n")
         self.append_colored("\nRESOURCES:\n", "lore"); self.append_colored("  Charge = gadget energy (restore with Energy Cell). HP heals with Healing Serum.\n")
     def examine_target(self, target, room):
         target_lower = target.lower()
@@ -4611,6 +4609,19 @@ class EnhancedGameApp:
                     self.show_difficulty_selection()
                 return
             self.player = data["player"]; self.world = data["world"]; self._sanitize_world()
+            # Old save from before I quit lying about the loadouts. The stats screen shows the blurb that
+            # got baked into the save at character creation, so swap any old wording for the true one.
+            OLD_BLURBS = {
+                "Rick's wrist-mounted shield projector. Soaks punishment for +5 Max HP, but the field constantly sips your reserves (-2 Charge). The sturdiest loadout in the garage.":
+                    "Rick's wrist-mounted shield projector. Soaks punishment for +5 Max HP, the biggest HP boost of any main gadget, but the field constantly sips your reserves (-2 Charge).",
+                'A heads-up scanner with light plating. +1 Armor and a Scan that paints enemies in adjacent rooms. +2 Max HP / +2 Charge.':
+                    'A heads-up scanner with light plating. +1 Armor and a Scan that tells you how many enemies are lurking in the rooms right next to you. +2 Max HP / +2 Charge.',
+                'Smooths every conversation: SENSES nearby Main-Quest NPCs (N shown dimmed). Talking sometimes turns up extra intel or a small HP/Charge boost.':
+                    'Smooths every conversation: SENSES nearby Main-Quest NPCs (N shown dimmed). Chatting with the side-quest crowd sometimes earns you a small HP/Charge boost.',
+                'A volatile concentrated-dark-matter core: the most Charge of any attachment and the lowest HP, a glass cannon. Supercharges your Healing Serums and Energy Cells (+5 each), and its sensor pings nearby Quest-Rooms & the Pawn Shop (Q/$ shown dimmed).':
+                    'A volatile concentrated-dark-matter core: the most Charge of any attachment (+6), but no extra HP. Supercharges your Healing Serums and Energy Cells (+5 each), and its sensor pings nearby Quest-Rooms & the Pawn Shop (Q/$ shown dimmed).',
+            }
+            self.player.special_abilities = [OLD_BLURBS.get(a, a) for a in getattr(self.player, "special_abilities", [])]
             # Old save from before the garage rename. The hub room (1,1) used to be called "Citadel Hub"
             # with the plaza description, which contradicted the story (Rick's in his garage). The name
             # was baked into the saved world, so loading kept showing the old one. Fix it on load.

@@ -1010,7 +1010,9 @@ MONSTERS = [
     Monster("Planetina's Minion", 16, 16, 5, ["Eco-Logic Circuit", "Elemental Shard", "Energy Cell"], "A small, environmentally-conscious but fierce defender of Planetina.", special_attack_chance=0.3, special_attack_name="Eco Lecture"),
     Monster("Butter Robot's Vengeance", 8, 8, 3, ["Butter Grease", "Existential Dread", "Healing Serum"], "A rogue Butter Robot, fueled by a purpose of pure spite.", special_attack_chance=0.3, special_attack_name="Existential Crisis"),
     Monster("Gotron Drone", 17, 17, 6, ["Gotron Component", "Mecha-Servo", "Energy Cell"], "A modular robot designed for combining into a giant mech, but still dangerous alone.", special_attack_chance=0.3, special_attack_name="Mecha Combine"),
-    Monster("Unity (Possessed Host)", 28, 28, 8, ["Hive Mind Fragment", "Controlled Will", "Energy Cell"], "A member of Unity's collective, acting against its true will.", special_attack_chance=0.3, special_attack_name="Hive Assimilation"),
+    # Unity's host drops the Mind Shield. Beat the host and Unity lets go, and leaves you the one thing
+    # that keeps a hive out of a skull. World-gen guarantees there's always one host on the board.
+    Monster("Unity (Possessed Host)", 28, 28, 8, ["Hive Mind Fragment", "Unity's Mind Shield", "Energy Cell"], "A member of Unity's collective, acting against its true will.", special_attack_chance=0.3, special_attack_name="Hive Assimilation"),
     Monster(
         "Fart (Cromulon Form)", 40, 40, 12,
         ["Gas Cloud Essence", "Telepathic Gem", "Energy Cell"],
@@ -1614,6 +1616,17 @@ def generate_enhanced_game(width, height, difficulty=DifficultyLevel.NORMAL,
                 world[bpos]["desc"] += f" A {boss.name} lurks here. {boss.description}"
                 placed_monsters.append(bpos)
                 used_rooms.add(bpos)
+    # Unity's Mind Shield rides on a Unity host, Morty, so a Unity host has to EXIST or the shield's
+    # a rumor. If the dice skipped Unity, I swap one regular grunt for a host. Same count, same
+    # spacing, the board's no harder than it was. It just has Unity on it now. *burp*
+    unity = next((mob for mob in regular_monsters if mob.name.startswith("Unity")), None)
+    if unity and not any(world[mp]["monster"].name == unity.name for mp in placed_monsters):
+        grunts = [mp for mp in placed_monsters if not world[mp]["monster"].is_boss]
+        if grunts:
+            upos = random.choice(grunts); old = world[upos]["monster"]
+            world[upos]["desc"] = world[upos]["desc"].replace(f" A {old.name} lurks here. {old.description}", "")
+            world[upos]["monster"] = scale_monster(unity)
+            world[upos]["desc"] += f" A {unity.name} lurks here. {unity.description}"
     # ===== Scattering the loot around. =====
     # Single-instance stuff: every side-quest KEY item and every crafting MATERIAL exists exactly
     # once, either on the floor or carried by one enemy. Side-quest REWARD pieces are NOT placed
@@ -3118,6 +3131,48 @@ class EnhancedGameApp:
         elif kind == "deliver_rick":
             self.append_colored(f"Bring the {ch['item']} back to Rick. He'll forge the next OMNI-CORE part.\n", "lore")
             if rick_pos: self.append_colored(f"🧭 Rick is {self._compass_to(rick_pos)}.\n", "lore")
+    def _pay_out_loot(self, monster):
+        # ONE loot payout for every way a thing can die: your fists or a Meeseeks. Before this the
+        # Meeseeks Box vaporized the loot too, and if that guy was carrying the only Tiny Capacitor in
+        # the multiverse, congratulations, a gadget just stopped existing. Not anymore. *burp*
+        p = self.player
+        if getattr(monster, "hidden", False):
+            # Hidden ambushers only ever pay out Credits, and I hand them over directly so they're
+            # NOT logged as a collected item. Nothing the game needs ever comes off one of these.
+            gained = random.randint(2, 6)
+            p.federation_credits += gained
+            self.append_colored(f"💰 The {monster.name} jumped you out of nowhere and dropped {gained} Federation Credits. (Total: {p.federation_credits})\n", "success")
+            self._recalc_passives()
+        elif monster.loot:
+            credit_drops = monster.loot.count("Federation Credits")
+            item_loot = [it for it in monster.loot if it != "Federation Credits"]
+            if item_loot:
+                self.append_colored(
+                    f"The {monster.name} dropped: {', '.join(item_loot)}\n", "success"
+                )
+            for it in item_loot:
+                if any(it in r["materials"] for r in CRAFTING_RECIPES.values()):
+                    p.crafting_materials.append(it)
+                else:
+                    p.inventory.append(it)
+                p.total_items_collected += 1
+            if "Unity's Mind Shield" in item_loot and monster.name.startswith("Unity"):
+                # Unity lets go of the host, and for one second the whole hive talks to you like a person.
+                self.append_colored(
+                    "🫂 The host sags, free. Every voice in it speaks at once, softer than before: \"Tell Rick... "
+                    "we're glad he's got you. Take this. It kept OTHER minds out of ours. Now nothing gets into yours.\" "
+                    "(Unity's Mind Shield: +4 Armor while you carry it.)\n", "achievement"
+                )
+            elif "Unity's Mind Shield" in item_loot:
+                self.append_colored("🫂 (Unity's Mind Shield: +4 Armor while you carry it.)\n", "achievement")
+            if credit_drops:
+                gained = sum(random.randint(1, 5) for _ in range(credit_drops))
+                p.federation_credits += gained
+                p.total_items_collected += credit_drops
+                self.append_colored(f"💰 You loot {gained} Federation Credits off the {monster.name}. (Total: {p.federation_credits})\n", "success")
+            self._recalc_passives()
+        else:
+            self.append_colored("No loot dropped.\n", "lore")
     def handle_combat(self, monster, damage_override=None, stun_monster_for_turn=False, player_strikes=1):
         """One round of combat. player_strikes > 1 means the player lands several
         hits THIS turn (e.g. echo_scream) before the monster gets its single
@@ -3185,34 +3240,7 @@ class EnhancedGameApp:
             for line in combat_log:
                 self.append_colored(line + "\n", "combat")
             # ...THEN the loot drop.
-            if is_hidden:
-                # Hidden ambushers only ever pay out Credits, and I hand them over directly so they're
-                # NOT logged as a collected item. Nothing the game needs ever comes off one of these.
-                gained = random.randint(2, 6)
-                p.federation_credits += gained
-                self.append_colored(f"💰 The {monster.name} jumped you out of nowhere and dropped {gained} Federation Credits. (Total: {p.federation_credits})\n", "success")
-                self._recalc_passives()
-            elif monster.loot:
-                credit_drops = monster.loot.count("Federation Credits")
-                item_loot = [it for it in monster.loot if it != "Federation Credits"]
-                if item_loot:
-                    self.append_colored(
-                        f"The {monster.name} dropped: {', '.join(item_loot)}\n", "success"
-                    )
-                for it in item_loot:
-                    if any(it in r["materials"] for r in CRAFTING_RECIPES.values()):
-                        p.crafting_materials.append(it)
-                    else:
-                        p.inventory.append(it)
-                    p.total_items_collected += 1
-                if credit_drops:
-                    gained = sum(random.randint(1, 5) for _ in range(credit_drops))
-                    p.federation_credits += gained
-                    p.total_items_collected += credit_drops
-                    self.append_colored(f"💰 You loot {gained} Federation Credits off the {monster.name}. (Total: {p.federation_credits})\n", "success")
-                self._recalc_passives()
-            else:
-                self.append_colored("No loot dropped.\n", "lore")
+            self._pay_out_loot(monster)
             # ...THEN the XP gain. Order of operations, Morty.
             self.grant_xp(monster.max_hp, f"defeated {monster.name}")
             # Every third kill, no matter what kind, pops a fresh hidden one somewhere you've already been.
@@ -3694,7 +3722,9 @@ class EnhancedGameApp:
                 else: self.append_colored("You don't have a healing serum.\n", "error"); self.root.bell(); return
             
             # Meeseeks Box: instant kill on anything that isn't a boss. Existence is pain, etc.
-            if self._normalize_text(typed_raw) == "meeseeks box":
+            # "use meeseeks" lands here too, not just the full name. Otherwise it fell through to
+            # "Nothing happens" with the box sitting right there in your hand.
+            if self._normalize_text(typed_raw) == "meeseeks box" or inv_match == "Meeseeks Box":
                 if "Meeseeks Box" not in p.inventory:
                     self.append_colored("You don't have a Meeseeks Box.\n", "error")
                     return
@@ -3730,8 +3760,13 @@ class EnhancedGameApp:
                 p.monsters_defeated += 1
                 if not getattr(monster, "hidden", False):
                     p.placed_monsters_defeated += 1
+                # Whatever it was carrying hits the floor and goes in your bag. The Meeseeks did the
+                # killing, so YOU didn't learn anything: no XP. The loot's still yours, though.
+                self._pay_out_loot(monster)
                 self._cascade_hidden_spawns(prev_total, p.monsters_defeated)
+                self.update_enhanced_map(); self.update_minimap()
                 self.update_info_display()
+                check_achievements(p, self.world, self)
                 self.print_room()
                 return
             if inv_match:
@@ -4249,6 +4284,23 @@ class EnhancedGameApp:
             self.append_colored("🫧 You squeeze the Fleeb. All of the fleeb juice comes out, and you drink it, because you're Morty and nobody told you not to.\n", "achievement")
             self.append_colored(f"✨ It's disgusting. It's also incredible. HP +{hp_gain}, Charge +{charge_gain}. You're back to full.\n", "success")
             self.update_info_display(); return
+        if item_name == "Mindblower Device":
+            # This used to live inside the crafted-gadget branch, and it's not a crafted gadget, so it
+            # never ran. You'd fire it and get "Nothing happens." Out here it actually blows a mind.
+            current_monster = room.get("monster")
+            if current_monster:
+                # Two full turns of drooling. Using it is free, same as a serum, so it can't swing back.
+                current_monster.stun_turns = 2
+                self.append_colored(
+                    f"🧠 Mindblower scrambles the {current_monster.name}'s brain! It can't fight back for 2 turns.\n",
+                    "success"
+                )
+                p.inventory.remove(item_name)
+                self.update_info_display()
+            else:
+                self.append_colored("❌ No monster here. Save it for something that's trying to kill you.\n", "error")
+                self.root.bell()
+            return
         if item_name in CRAFTING_RECIPES:
             recipe = CRAFTING_RECIPES[item_name]; self.append_colored(f"🔮 You activate {self._np(item_name)}!\n", "success"); self.append_colored(f"✨ {recipe['effect']}\n", "achievement")
             if item_name == "Mega Seed Injector":
@@ -4271,21 +4323,6 @@ class EnhancedGameApp:
                     if rm.get("npc") or rm.get("monster") or rm.get("items") or rm.get("motif") is not None: rm["visited"] = True; p.visited.add(pos); p.teleport_locations.add(pos)
                 self.append_colored("🌌 Goggles reveal all key locations on your map!\n", "success"); self.update_enhanced_map(); self.update_minimap(); p.inventory.remove(item_name)
             elif item_name == "Plumbus Repair Kit": p.hp = p.max_hp; p.charge = p.max_charge; self.append_colored("✨ Repair Kit restores your HP and Charge to full!\n", "success"); p.inventory.remove(item_name)
-            elif item_name == "Mindblower Device":
-                current_monster = room.get("monster")
-                if current_monster: 
-                    # Slap a strong multi-turn stun on it.
-                    current_monster.stun_turns = 2
-                    self.append_colored(
-                        f"🧠 Mindblower scrambles the {current_monster.name}'s brain! It's out of it for a while.\n",
-                        "success"
-                    )
-                    p.inventory.remove(item_name)
-                    self.update_info_display()
-                else:
-                    self.append_colored("❌ No monster here.\n", "error")
-                    self.root.bell()
-                return
             elif item_name == "Portal Gun (Replica)": self.append_colored("🌐 Spin the dial: type 'portal_jump <X> <Y>' to jump to any room you've already been.\n", "lore");
             self._recalc_passives(); self.update_info_display(); return
         self.append_colored("❌ Nothing happens. Try the right place, time, and quest...\n", "error"); self.root.bell()
@@ -4322,6 +4359,8 @@ class EnhancedGameApp:
                     p.inventory.append(item_name); p.total_items_collected += 1
                     self.append_colored(ch["retrieve_story"] + "\n", "achievement")
                     self.append_colored(f"🎁 You obtained: {item_name}. Take it to Rick.\n", "success")
+                    if motif_data["motif"] == "meeseeks_box_room":
+                        self.append_colored("📦 Spare Meeseeks boxes hum on the shelves. CALL again any time you want one to go.\n", "lore")
                     self.grant_xp(15, "special action: story item"); self._advance_step()
                     self.update_info_display(); check_achievements(p, self.world, self)
                     return
@@ -4368,6 +4407,8 @@ class EnhancedGameApp:
                     elif key_match in p.crafting_materials: p.crafting_materials.remove(key_match)
                     p.inventory.append(need); room["subquest_done"] = True
                     self.append_colored(subq["retrieve_line"] + "\n", "achievement")
+                    if motif_data["motif"] == "glarblon_mind":
+                        self.append_colored("🧠 The brain is staring at you like it wants you GONE. CONNECT again and it might pay you to leave.\n", "lore")
                     self.append_colored(f"🎁 You obtained: {need}. Return it to {subq['npc']}.\n", "success")
                     self.grant_xp(12, "special action: side item")
                     self.update_info_display(); check_achievements(p, self.world, self)
@@ -4375,6 +4416,34 @@ class EnhancedGameApp:
                 else:
                     self.append_colored(f"You {verb}, but nothing comes of it. You need the {subq['key_item']} first. ({subq['key_hint']})\n", "lore"); return
         motif_data = EXTENDED_MOTIFS[room["motif"]]
+        # ===== The two refill stations. One item at a time, Morty, come back when you've used it. =====
+        # Meeseeks box room: only reachable here once the Act IV Coil's out (the story branch above
+        # returns before that). The giant brain: only once Scary Terry's errand there is done.
+        refill = None
+        if verb == motif_verb and motif_data["motif"] == "meeseeks_box_room":
+            refill = ("Meeseeks Box",
+                      "📦 A Meeseeks pops out of a spare box. \"I'm Mr. Meeseeks, look at me! You're the kid who got the Coil! "
+                      "Here, take a box TO GO! Press it when something's in your way and one of us will HANDLE it!\"",
+                      "(Meeseeks Box: `use meeseeks box` in a fight wipes out any enemy that isn't a boss. You keep its loot, "
+                      "but the Meeseeks did the work, so no XP. A boss makes the Meeseeks give up and the box is gone. "
+                      "One at a time; come back for another.)")
+        elif verb == motif_verb and motif_data["motif"] == "glarblon_mind":
+            refill = ("Mindblower Device",
+                      "🧠 The brain has had about enough of you. It squeezes out a Mindblower Device, one of Rick's "
+                      "memory-yanking gizmos, copied straight out of the Rick-thoughts it's been forced to read, and "
+                      "shoves it at you. \"GO SCRAMBLE SOMEBODY ELSE,\" it thinks, very loudly.",
+                      "(Mindblower Device: `use mindblower device` in a fight scrambles the enemy so it can't fight back "
+                      "for 2 turns. Using it doesn't cost you a turn. One at a time; come back for another.)")
+        if refill:
+            item, line, how = refill
+            if item not in p.inventory:
+                p.inventory.append(item)  # A handout, not a find: it doesn't pad the 25-item achievement.
+                self.append_colored(line + "\n", "achievement"); self.append_colored(how + "\n", "success")
+                self.update_info_display(); check_achievements(p, self.world, self)
+                return
+            if room.get("lore_discovered") or "hidden_lore" not in room:
+                self.append_colored(f"You've already got {self._np(item)}. Use it first, then come back for another.\n", "lore")
+                return
         if "repeatable_action" in motif_data:
             action = motif_data["repeatable_action"]
             cost_type = action["cost_type"]
@@ -4521,6 +4590,10 @@ class EnhancedGameApp:
         if self.player and self.player.race == "Recon Visor":
             self.append_colored("\nRECON VISOR:\n", "achievement"); self.append_colored("  scan: analyze the current room\n  sense <X> <Y>: peek at coordinates (costs 2 Charge)\n")
         self.append_colored("\nINVENTORY / CRAFTING:\n", "achievement"); self.append_colored("  inventory / inv / i: what you carry\n  stats: your full character sheet\n  craft <item>: build a gadget (needs a side-quest reward piece + parts)\n")
+        self.append_colored("\nBATTLE GADGETS (use <item> in a fight; using one never costs a turn):\n", "achievement")
+        self.append_colored("  Meeseeks Box: wipes out any non-boss enemy (loot yes, XP no). CALL for one\n  in the Meeseeks box room once Act IV's Coil is out.\n")
+        self.append_colored("  Mindblower Device: the enemy can't fight back for 2 turns. CONNECT for one\n  at the giant brain once Scary Terry's errand there is done.\n")
+        self.append_colored("  Unity's Mind Shield: +4 Armor while carried. A Unity host drops it.\n")
         self.append_colored("\nGAME:\n", "lore"); self.append_colored("  map / journal / achievements: open those panels\n  save / load: save or load your game\n")
         self.append_colored("\nCLASS RADAR:\n", "success")
         self.append_colored("  Your attachment faintly senses one kind of room a few tiles away, shown as a\n  DIMMED marker on the map before you've been there: Holo-Mapper=Items,\n  Parasite Scanner=Enemies, Dark Matter Cell=Quests/Shop, Universal Translator=Main NPCs,\n  Fabricator Drone=Side NPCs. Targeting Chip/Combat Exo-Rig/Portal Coil have no radar but\n  level faster / hit harder / move freer instead. (See 'Radar:' in your stats.)\n")
@@ -4622,6 +4695,22 @@ class EnhancedGameApp:
                     'A volatile concentrated-dark-matter core: the most Charge of any attachment (+6), but no extra HP. Supercharges your Healing Serums and Energy Cells (+5 each), and its sensor pings nearby Quest-Rooms & the Pawn Shop (Q/$ shown dimmed).',
             }
             self.player.special_abilities = [OLD_BLURBS.get(a, a) for a in getattr(self.player, "special_abilities", [])]
+            # Old save from before Unity carried the Mind Shield. Live Unity hosts swap their junk
+            # "Controlled Will" for the shield. Already beat Unity? Your Controlled Will IS the shield
+            # now. Universe never had a Unity host? Some live grunt's carrying it instead, so it's
+            # still out there to win. One way or another, the shield exists. *burp*
+            SHIELD = "Unity's Mind Shield"
+            pl = self.player; bb = getattr(pl, "shop_buyback", None) or {}
+            live = [rm["monster"] for rm in self.world.values() if rm.get("monster")]
+            for mon in live:
+                if mon.name.startswith("Unity") and "Controlled Will" in mon.loot:
+                    mon.loot[mon.loot.index("Controlled Will")] = SHIELD
+            if not (SHIELD in pl.inventory or SHIELD in bb or any(SHIELD in mon.loot for mon in live)):
+                if "Controlled Will" in pl.inventory:
+                    pl.inventory[pl.inventory.index("Controlled Will")] = SHIELD
+                else:
+                    grunts = [mon for mon in live if not getattr(mon, "hidden", False) and not mon.is_boss]
+                    if grunts: random.choice(grunts).loot.append(SHIELD)
             # Old save from before the garage rename. The hub room (1,1) used to be called "Citadel Hub"
             # with the plaza description, which contradicted the story (Rick's in his garage). The name
             # was baked into the saved world, so loading kept showing the old one. Fix it on load.

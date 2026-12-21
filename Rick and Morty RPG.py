@@ -1176,10 +1176,16 @@ DIRECT_ALIAS = {
 DIFFICULTY_MODIFIERS = {
     # Cranked the whole ladder up a notch. Now that leveling doesn't hand you a free full heal,
     # the monsters get to actually mean it. Nightmare is brutal on purpose, but a good Morty can still win.
+    # And now that's TRUE, Morty. Old Nightmare started some loadouts at 3 HP against grunts that hit for 17,
+    # so one bad flee off the first blind door and you were done, no matter how smart you played. A bot
+    # playing careful won about 1 in 10, and some loadouts basically never. Now Nightmare keeps Hard's HP,
+    # and its monsters still hit harder, soak more, show up more often, and you get less Charge. Every
+    # number's still worse than Hard, so it's still the worst. But play it right and you've got a shot
+    # (careful bot: Normal ~94% win, Hard ~59%, Nightmare ~35%, every loadout 15% or better). *burp*
     DifficultyLevel.EASY: {"monster_hp_mult": 0.85, "monster_damage_mult": 0.9, "hint_clarity": 1.5, "starting_hp_bonus": 6, "starting_charge_bonus": 3},
     DifficultyLevel.NORMAL: {"monster_hp_mult": 1.15, "monster_damage_mult": 1.15, "hint_clarity": 1.0, "starting_hp_bonus": -2, "starting_charge_bonus": 0},
     DifficultyLevel.HARD: {"monster_hp_mult": 1.5, "monster_damage_mult": 1.4, "hint_clarity": 0.7, "starting_hp_bonus": -7, "starting_charge_bonus": -3},
-    DifficultyLevel.NIGHTMARE: {"monster_hp_mult": 2.0, "monster_damage_mult": 1.65, "hint_clarity": 0.5, "starting_hp_bonus": -12, "starting_charge_bonus": -6}
+    DifficultyLevel.NIGHTMARE: {"monster_hp_mult": 1.6, "monster_damage_mult": 1.45, "hint_clarity": 0.5, "starting_hp_bonus": -7, "starting_charge_bonus": -6}
 }
 ATTACK_COST = {
     "plasma_blast":         {"hp": 0, "charge": 4, "xp": 0},
@@ -1266,6 +1272,7 @@ class Player:
         self.xp_bonus_percent       = 0
         self.current_combat_turn    = 0
         self.meeseeks_attack_doubled = False
+        self.nightmare_rebalanced = True  # Born on the new Nightmare numbers. Old saves don't have this, so load rescales them once.
         self.stunned_for_next_turn = False  # For stunning Mr. Nimbus. He runs the police, you know.
         # New combat statuses the monsters can lay on you. All of them tick DOWN and expire, on purpose,
         # so nothing locks you in a death spiral. Struggle, yes. Unwinnable, no.
@@ -4711,6 +4718,17 @@ class EnhancedGameApp:
                 else:
                     grunts = [mon for mon in live if not getattr(mon, "hidden", False) and not mon.is_boss]
                     if grunts: random.choice(grunts).loot.append(SHIELD)
+            # Old Nightmare save, made on the old one-flee-and-you're-dead numbers. The monsters got their
+            # HP and damage baked in back then, so rescale every one still standing to the new Nightmare
+            # (HP x1.6 not x2.0, damage x1.45 not x1.65) and give Morty the 5 Max HP the new start has
+            # (-7, not -12). Once. The flag stops a second load from shrinking them again.
+            if pl.difficulty == DifficultyLevel.NIGHTMARE and not getattr(pl, "nightmare_rebalanced", False):
+                hp_k, dmg_k = 1.6 / 2.0, 1.45 / 1.65
+                for mon in live:
+                    mon.max_hp = max(1, int(mon.max_hp * hp_k)); mon.hp = max(1, min(mon.max_hp, int(mon.hp * hp_k)))
+                    mon.damage = max(1, int(mon.damage * dmg_k))
+                pl.max_hp += 5; pl.hp = min(pl.max_hp, pl.hp + 5)
+            pl.nightmare_rebalanced = True
             # Old save from before the garage rename. The hub room (1,1) used to be called "Citadel Hub"
             # with the plaza description, which contradicted the story (Rick's in his garage). The name
             # was baked into the saved world, so loading kept showing the old one. Fix it on load.

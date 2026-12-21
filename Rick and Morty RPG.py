@@ -8,7 +8,7 @@ import string
 import re
 # ===== The version lives HERE and only here. Change this one line to bump the game; the title bar and =====
 # ===== both Windows taskbar IDs all read from it. No more hunting it down in three places, Morty. =====
-GAME_VERSION = "1.4.2.1"
+GAME_VERSION = "1.4.3.0"
 # ===== Utility junk. The little functions that do the boring lifting so the cool code doesn't have to. =====
 def to_letter_number(x, y):
     if not (1 <= x <= 26):

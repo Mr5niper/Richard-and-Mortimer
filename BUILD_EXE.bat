@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 :: ============================================================================
-::  Rick and Morty - Multiverse Mayhem  (v1.3.0.3)  --  EXE Builder
+::  Rick and Morty - Multiverse Mayhem  (v1.4.3.0)  --  EXE Builder
 ::  Strictly requires Python 3.13.12
 ::
 ::  Put this .bat in the SAME folder as:
